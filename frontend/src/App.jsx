@@ -5,13 +5,31 @@ import Login from "./pages/login/Login";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("splash");
+  const [token, setToken] = useState(localStorage.getItem("token"));
+
+  const handleLogin = (t) => {
+    setToken(t);
+    setCurrentPage("dashboard");
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("http://localhost:5001/api/auth/logout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch (e) {}
+    localStorage.removeItem("token");
+    setToken(null);
+    setCurrentPage("login");
+  };
 
   if (currentPage === "dashboard") {
-    return <DashboardLayout onLogout={() => setCurrentPage("login")} />;
+    return <DashboardLayout onLogout={handleLogout} />;
   }
 
   if (currentPage === "login") {
-    return <Login onLogin={() => setCurrentPage("dashboard")} />;
+    return <Login onLogin={handleLogin} />;
   }
 
   return (
