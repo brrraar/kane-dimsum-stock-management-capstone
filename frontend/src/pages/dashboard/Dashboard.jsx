@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   FiPackage,
@@ -9,6 +9,7 @@ import {
 
 import api from "../../services/api";
 import DashboardCharts from "./DashboardCharts";
+import DashboardFilters from "./DashboardFilters";
 
 const initialSummary = {
   totalMaterials: 0,
@@ -80,172 +81,313 @@ function DashboardCard({ title, value, description, icon: Icon, color }) {
   );
 }
 
-function getLastSevenDays(rows) {
-  const map = new Map(
-    rows.map((item) => [
-      item.date,
-      {
-        incoming: Number(item.incoming || 0),
-        outgoing: Number(item.outgoing || 0),
-      },
-    ]),
-  );
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_RANGE_DAYS = 366;
+const MAX_DAILY_DAYS = 31;
 
-  const result = [];
+const pad = (value) => String(value).padStart(2, "0");
 
-  for (let index = 6; index >= 0; index--) {
-    const date = new Date();
+const toDateKey = (date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - index);
+const formatDateLabel = (dateKey) =>
+  new Date(`${dateKey}T00:00:00`).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+const defaultFilters = {
+  period: "7d",
+  startDate: "",
+  endDate: "",
+  category: "",
+  materialId: "",
+  granularity: "day",
+};
 
-    const dateKey = `${year}-${month}-${day}`;
+const periodLabels = {
+  "7d": "7 hari terakhir",
+  "30d": "30 hari terakhir",
+  this_month: "bulan ini",
+  last_month: "bulan lalu",
+};
 
-    const movement = map.get(dateKey) || {
-      incoming: 0,
-      outgoing: 0,
-    };
+function getPeriodLabel(view) {
+  if (periodLabels[view.period]) return periodLabels[view.period];
 
-    result.push({
-      date: dateKey,
-      ...movement,
-    });
+  if (view.startDate && view.endDate) {
+    return `periode ${formatDateLabel(view.startDate)} - ${formatDateLabel(view.endDate)}`;
   }
 
-  return result;
+  return "periode terpilih";
+}
+
+function getRangeDays(filters) {
+  if (filters.period !== "custom") return 30;
+
+  if (!filters.startDate || !filters.endDate) return 0;
+
+  const start = new Date(`${filters.startDate}T00:00:00`);
+  const end = new Date(`${filters.endDate}T00:00:00`);
+
+  return Math.round((end - start) / DAY_MS) + 1;
 }
 
 export default function Dashboard() {
-  const [summary, setSummary] = useState(initialSummary);
+  const [filters, setFilters] = useState(defaultFilters);
+  const [options, setOptions] = useState({ categories: [], materials: [] });
 
-  const [inventoryStatus, setInventoryStatus] = useState(
-    initialInventoryStatus,
-  );
-
-  const [dailyMovement, setDailyMovement] = useState([]);
-
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const loadDashboard = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+  const todayKey = toDateKey(new Date());
 
-      const response = await api.get("/dashboard");
+  // Opsi dropdown kategori & bahan baku
+  useEffect(() => {
+    let active = true;
 
-      const data = response.data?.data;
+    api
+      .get("/dashboard/filters")
+      .then((response) => {
+        if (!active) return;
 
-      if (!data) {
-        throw new Error("Format data dashboard tidak valid.");
-      }
+        const result = response.data?.data;
 
-      setSummary({
-        ...initialSummary,
-        ...data.summary,
+        setOptions({
+          categories: result?.categories || [],
+          materials: result?.materials || [],
+        });
+      })
+      .catch(() => {
+        // Dropdown tetap bisa dipakai dengan pilihan "Semua"
       });
 
-      setInventoryStatus({
-        ...initialInventoryStatus,
-        ...data.inventoryStatus,
-      });
-
-      setDailyMovement(getLastSevenDays(data.dailyMovement || []));
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Gagal mengambil data dashboard.",
-      );
-    } finally {
-      setLoading(false);
-    }
+    return () => {
+      active = false;
+    };
   }, []);
 
+  const rangeDays = getRangeDays(filters);
+
+  const dateError = useMemo(() => {
+    if (filters.period !== "custom") return "";
+
+    if (!filters.startDate || !filters.endDate) return "";
+
+    if (filters.endDate < filters.startDate) {
+      return "Tanggal akhir tidak boleh sebelum tanggal awal.";
+    }
+
+    if (rangeDays > MAX_RANGE_DAYS) {
+      return `Rentang tanggal maksimal ${MAX_RANGE_DAYS} hari.`;
+    }
+
+    return "";
+  }, [filters.period, filters.startDate, filters.endDate, rangeDays]);
+
+  const canFetch =
+    !dateError &&
+    (filters.period !== "custom" || Boolean(filters.startDate && filters.endDate));
+
+  const query = useMemo(
+    () => ({
+      period: filters.period,
+      granularity: filters.granularity,
+      ...(filters.period === "custom"
+        ? { startDate: filters.startDate, endDate: filters.endDate }
+        : {}),
+      ...(filters.category ? { category: filters.category } : {}),
+      ...(filters.materialId ? { materialId: filters.materialId } : {}),
+    }),
+    [filters],
+  );
+
+  // Ambil data dashboard setiap filter berubah (request lama dibatalkan)
   useEffect(() => {
+    if (!canFetch) return undefined;
+
+    const controller = new AbortController();
+
+    const loadDashboard = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/dashboard", {
+          params: query,
+          signal: controller.signal,
+        });
+
+        const result = response.data?.data;
+
+        if (!result) {
+          throw new Error("Format data dashboard tidak valid.");
+        }
+
+        setData(result);
+      } catch (err) {
+        if (err.code === "ERR_CANCELED") return;
+
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Gagal mengambil data dashboard.",
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
     loadDashboard();
-  }, [loadDashboard]);
 
-  
+    return () => controller.abort();
+  }, [query, canFetch, reloadKey]);
 
-return (
-  <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
-    <div className="space-y-5 font-sans">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-heading">Dashboard</h1>
+  const handleFilterChange = (patch) => {
+    setFilters((previous) => {
+      const next = { ...previous, ...patch };
 
-          <p className="mt-1 text-sm text-default">
-            Ringkasan informasi persediaan bahan baku Kane Dimsum.
+      // Saat pindah ke rentang sendiri, isi tanggal awal otomatis
+      if (patch.period === "custom" && !next.startDate && !next.endDate) {
+        const start = new Date();
+
+        start.setDate(start.getDate() - 6);
+
+        next.startDate = toDateKey(start);
+        next.endDate = todayKey;
+      }
+
+      return next;
+    });
+  };
+
+  const isDefaultFilters = Object.keys(defaultFilters).every(
+    (key) => filters[key] === defaultFilters[key],
+  );
+
+  const summary = { ...initialSummary, ...data?.summary };
+
+  const inventoryStatus = {
+    ...initialInventoryStatus,
+    ...data?.inventoryStatus,
+  };
+
+  const view = data?.filters || filters;
+  const periodLabel = getPeriodLabel(view);
+
+  const canUseDaily = rangeDays <= MAX_DAILY_DAYS;
+  const activeGranularity = canUseDaily ? filters.granularity : "week";
+
+  const initialLoading = loading && !data;
+
+  return (
+    <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
+      <div className="space-y-5 font-sans">
+        {/* Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-heading">Dashboard</h1>
+
+            <p className="mt-1 text-sm text-default">
+              Ringkasan informasi persediaan bahan baku Kane Dimsum.
+            </p>
+          </div>
+
+          <p className="text-xs text-default">
+            {new Date().toLocaleDateString("id-ID", {
+              weekday: "long",
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })}
           </p>
         </div>
 
-        <p className="text-xs text-default">
-          {new Date().toLocaleDateString("id-ID", {
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })}
-        </p>
-      </div>
-
-      {/* Error */}
-      {error && (
-        <div className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-
-          <button
-            type="button"
-            onClick={loadDashboard}
-            className="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
-          >
-            Coba Lagi
-          </button>
-        </div>
-      )}
-
-      {/* Summary Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => {
-          const { key, ...cardProps } = card;
-
-          return (
-            <DashboardCard
-              key={key}
-              {...cardProps}
-              value={loading ? "-" : summary[key]}
-            />
-          );
-        })}
-      </section>
-
-      {/* Charts */}
-      {loading ? (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-          {[1, 2].map((item) => (
-            <div
-              key={item}
-              className="flex min-h-64 animate-pulse items-center justify-center rounded-xl border border-app-border bg-app-card"
-            >
-              <span className="text-sm text-default">Memuat grafik...</span>
-            </div>
-          ))}
-        </div>
-      ) : !error ? (
-        <DashboardCharts
-          inventoryStatus={inventoryStatus}
-          dailyMovement={dailyMovement}
+        {/* Filter */}
+        <DashboardFilters
+          filters={filters}
+          categories={options.categories}
+          materials={options.materials}
+          granularity={activeGranularity}
+          canUseDaily={canUseDaily}
+          dateError={dateError}
+          maxDate={todayKey}
+          unit={data?.filters?.unit || null}
+          isDefault={isDefaultFilters}
+          onChange={handleFilterChange}
+          onReset={() => setFilters(defaultFilters)}
         />
-      ) : null}
-    </div>
-  </section>
-);
 
+        {/* Error */}
+        {error && (
+          <div className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+            <span>{error}</span>
 
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
+        {/* Summary Cards */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {cards.map((card) => {
+            const { key, ...cardProps } = card;
+
+            return (
+              <DashboardCard
+                key={key}
+                {...cardProps}
+                description={
+                  key === "totalTransactions"
+                    ? `Transaksi persediaan ${periodLabel}`
+                    : card.description
+                }
+                value={initialLoading ? "-" : summary[key]}
+              />
+            );
+          })}
+        </section>
+
+        {/* Charts */}
+        {initialLoading ? (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            {[1, 2].map((item) => (
+              <div
+                key={item}
+                className="flex min-h-64 animate-pulse items-center justify-center rounded-xl border border-app-border bg-app-card"
+              >
+                <span className="text-sm text-default">Memuat grafik...</span>
+              </div>
+            ))}
+          </div>
+        ) : !error && data ? (
+          <div
+            className={`transition-opacity ${
+              loading ? "pointer-events-none opacity-60" : ""
+            }`}
+          >
+            <DashboardCharts
+              inventoryStatus={inventoryStatus}
+              inventoryItems={data.inventoryItems || []}
+              movement={data.movement || []}
+              granularity={view.granularity}
+              periodLabel={periodLabel}
+              unit={view.unit}
+              category={view.category}
+            />
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
 }

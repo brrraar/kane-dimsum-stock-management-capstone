@@ -42,14 +42,6 @@ CREATE TABLE `materials` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ;
 
---
--- Dumping data for table `materials`
---
-
-INSERT INTO `materials` (`id`, `material_code`, `name`, `category`, `unit`, `minimum_stock`, `description`, `image`, `is_active`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(24, 'BB001', 'Ayam Giling', 'Daging', 'kg', 30.000, NULL, '/uploads/materials/1796990345140-03e13f65-efae-44c4-8d02-3ba1037b379a.jpg', 1, NULL, '2026-12-11 11:59:05', '2026-12-11 11:59:05'),
-(25, 'BB002', 'Minyak Wijen', 'Bumbu', 'liter', 20.000, NULL, '/uploads/materials/1796990404951-afefaae8-9cd2-4358-a8b5-9c51cbe23667.jpeg', 1, NULL, '2026-12-11 12:00:04', '2026-12-11 12:00:18'),
-(28, 'BB003', 'Kulit Dimsum', 'Tepung', 'kg', 30.000, NULL, '/uploads/materials/1796994711561-a7746868-1dab-4b1f-a737-bee0ec2f65a7.jpg', 1, NULL, '2026-12-11 13:11:51', '2026-12-11 13:12:03');
 
 -- --------------------------------------------------------
 
@@ -70,15 +62,6 @@ CREATE TABLE `stock_batches` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ;
 
---
--- Dumping data for table `stock_batches`
---
-
-INSERT INTO `stock_batches` (`id`, `batch_code`, `material_id`, `source_transaction_id`, `batch_date`, `expiry_date`, `initial_quantity`, `remaining_quantity`, `created_at`, `updated_at`) VALUES
-(37, 'IN001-01', 28, 47, '2026-12-11', '2026-12-12', 50.000, 20.000, '2026-12-11 13:12:39', '2026-12-11 13:13:12'),
-(38, NULL, 24, 49, '2026-12-11', NULL, 10.000, 10.000, '2026-12-11 13:13:50', '2026-12-11 13:13:50'),
-(39, NULL, 25, 49, '2026-12-11', NULL, 300.000, 300.000, '2026-12-11 13:13:50', '2026-12-11 13:13:50'),
-(40, NULL, 28, 49, '2026-12-11', NULL, 5.000, 5.000, '2026-12-11 13:13:50', '2026-12-11 13:13:50');
 
 -- --------------------------------------------------------
 
@@ -100,12 +83,6 @@ CREATE TABLE `stock_opnames` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `stock_opnames`
---
-
-INSERT INTO `stock_opnames` (`id`, `opname_code`, `opname_date`, `notes`, `status`, `adjustment_transaction_id`, `user_id`, `officer_name`, `confirmed_at`, `created_at`, `updated_at`) VALUES
-(45, 'OPN001', '2026-12-11 00:00:00', NULL, 'CONFIRMED', 49, 4, 'asep', '2026-12-11 20:13:50', '2026-12-11 13:13:23', '2026-12-11 13:13:50');
 
 -- --------------------------------------------------------
 
@@ -125,14 +102,6 @@ CREATE TABLE `stock_opname_details` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ;
 
---
--- Dumping data for table `stock_opname_details`
---
-
-INSERT INTO `stock_opname_details` (`id`, `opname_id`, `material_id`, `system_quantity`, `physical_quantity`, `difference_quantity`, `unit`, `notes`, `created_at`) VALUES
-(46, 45, 24, 0.000, 10.000, 10.000, 'kg', NULL, '2026-12-11 13:13:23'),
-(47, 45, 25, 0.000, 300.000, 300.000, 'liter', NULL, '2026-12-11 13:13:23'),
-(48, 45, 28, 20.000, 25.000, 5.000, 'kg', 'kesalahan input', '2026-12-11 13:13:23');
 
 -- --------------------------------------------------------
 
@@ -152,15 +121,6 @@ CREATE TABLE `stock_transactions` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `stock_transactions`
---
-
-INSERT INTO `stock_transactions` (`id`, `transaction_code`, `transaction_type`, `transaction_date`, `transaction_time`, `notes`, `supplier`, `user_id`, `created_at`) VALUES
-(47, 'IN001', 'STOCK_IN', '2026-12-11 00:00:00', '20:12:39', NULL, 'jaya jaya', 4, '2026-12-11 13:12:39'),
-(48, 'OUT001', 'STOCK_OUT', '2026-12-11 00:00:00', '20:13:12', NULL, NULL, 4, '2026-12-11 13:13:12'),
-(49, 'ADJ001', 'ADJUSTMENT', '2026-12-11 00:00:00', '20:13:50', 'Penyesuaian hasil stok opname OPN001', NULL, 4, '2026-12-11 13:13:50');
-
 -- --------------------------------------------------------
 
 --
@@ -178,16 +138,6 @@ CREATE TABLE `stock_transaction_details` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ;
 
---
--- Dumping data for table `stock_transaction_details`
---
-
-INSERT INTO `stock_transaction_details` (`id`, `transaction_id`, `material_id`, `batch_id`, `quantity`, `unit`, `notes`, `created_at`) VALUES
-(66, 47, 28, 37, 50.000, 'kg', NULL, '2026-12-11 13:12:39'),
-(67, 48, 28, 37, 30.000, 'kg', NULL, '2026-12-11 13:13:12'),
-(68, 49, 24, 38, 10.000, 'kg', 'Penyesuaian stok lebih dari opname OPN001', '2026-12-11 13:13:50'),
-(69, 49, 25, 39, 300.000, 'liter', 'Penyesuaian stok lebih dari opname OPN001', '2026-12-11 13:13:50'),
-(70, 49, 28, 40, 5.000, 'kg', 'Penyesuaian stok lebih dari opname OPN001', '2026-12-11 13:13:50');
 
 -- --------------------------------------------------------
 
@@ -210,9 +160,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `username`, `password`, `is_active`, `created_at`, `updated_at`) VALUES
-(4, 'Admin Kane Dimsum', 'admin', '$2b$12$uaEM7RdENtZcH73yLI2ymevmcp1sn0MyyU7w.B2xpJ6Jzs4Ki6KkW', 1, '2026-12-09 09:56:03', '2026-12-09 09:56:03'),
-(5, 'Pegawai', 'pegawai', '$2b$12$nn/7EDX.aP9eczVpzM.rd.XoqFtWvJA0u1flDXvj/t7cw73W4udK.', 1, '2026-12-09 09:56:33', '2026-12-09 09:56:33'),
-(6, 'Dicoding', 'dicoding', '$2b$12$NBaSo0oewTCCmalvIqLHhe4q19Yd2dauY5NFcYvEs9r/XvwbzcyUC', 1, '2026-12-09 09:56:51', '2026-12-09 09:56:51');
+(1, 'Admin Kane Dimsum', 'admin', '$2b$12$uaEM7RdENtZcH73yLI2ymevmcp1sn0MyyU7w.B2xpJ6Jzs4Ki6KkW', 1, '2026-12-09 09:56:03', '2026-12-09 09:56:03'),
+(2, 'Pegawai', 'pegawai', '$2b$12$nn/7EDX.aP9eczVpzM.rd.XoqFtWvJA0u1flDXvj/t7cw73W4udK.', 1, '2026-12-09 09:56:33', '2026-12-09 09:56:33'),
+(3, 'Dicoding', 'dicoding', '$2b$12$NBaSo0oewTCCmalvIqLHhe4q19Yd2dauY5NFcYvEs9r/XvwbzcyUC', 1, '2026-12-09 09:56:51', '2026-12-09 09:56:51');
 
 --
 -- Indexes for dumped tables
