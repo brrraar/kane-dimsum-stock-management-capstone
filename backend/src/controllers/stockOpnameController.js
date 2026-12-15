@@ -311,7 +311,26 @@ const stockOpnameController = {
         });
       }
 
-      if (!Array.isArray(batchAllocations)) {
+      if (
+        !Array.isArray(batchAllocations) ||
+        batchAllocations.some(
+          (entry) =>
+            !entry ||
+            !Number.isSafeInteger(Number(entry.materialId)) ||
+            Number(entry.materialId) <= 0 ||
+            !Array.isArray(entry.batches) ||
+            entry.batches.length === 0 ||
+            entry.batches.some(
+              (batch) =>
+                !batch ||
+                !Number.isSafeInteger(Number(batch.batchId)) ||
+                Number(batch.batchId) <= 0 ||
+                !/^\d+(\.\d{1,3})?$/.test(String(batch.quantity)) ||
+                !Number.isFinite(Number(batch.quantity)) ||
+                Number(batch.quantity) <= 0,
+            ),
+        )
+      ) {
         return res.status(400).json({
           success: false,
           message: "Data pilihan batch tidak valid.",
@@ -330,14 +349,14 @@ const stockOpnameController = {
         data,
       });
     } catch (error) {
-      const status = getErrorStatus(error.message);
+      console.error("[StockOpname Confirm Error]", error);
 
-      return res.status(status).json({
+      return res.status(400).json({
         success: false,
-        message:
-          status === 500 ? "Gagal mengonfirmasi stok opname." : error.message,
+        message: error.message || "Gagal mengonfirmasi stok opname.",
       });
     }
+
   },
 };
 

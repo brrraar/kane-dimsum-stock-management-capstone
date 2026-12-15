@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { FiMessageCircle, FiSend, FiTrash2 } from "react-icons/fi";
+import api from "../../../services/api";
 
-const createDummyResponse = () => {
-  return "Halo! Saya masih menggunakan mode demo. Nantinya saya dapat membantu menjawab pertanyaan mengenai kondisi stok bahan baku, stok menipis, riwayat pergerakan stok, dan rekomendasi kebutuhan bahan produksi Kane Dimsum.";
-};
+const MODELS = [
+  { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+  { id: "gpt-6-luna", label: "GPT-6 Luna" },
+];
 
 export default function ChatbotAI() {
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState("");
+  const [model, setModel] = useState("gemini-3.8-flash");
   const [isSending, setIsSending] = useState(false);
 
   const messagesEndRef = useRef(null);
@@ -21,13 +24,14 @@ export default function ChatbotAI() {
     });
   }, [messages, isSending]);
 
-  const handleSend = (event) => {
+  const handleSend = async (event) => {
     event.preventDefault();
 
     const trimmedQuestion = question.trim();
 
     if (!trimmedQuestion || isSending) return;
 
+    const selectedModel = model;
     const userMessage = {
       id: Date.now(),
       role: "user",
@@ -38,19 +42,42 @@ export default function ChatbotAI() {
     setQuestion("");
     setIsSending(true);
 
-    // Respons sementara untuk tampilan frontend.
-    // Nantinya diganti dengan request ke backend Gemini API.
-    setTimeout(() => {
+    try {
+      const response = await api.post(
+        "/chat",
+        {
+          pertanyaan: trimmedQuestion,
+          model: selectedModel,
+        },
+        { timeout: 180000 },
+      );
+      const data = response.data || {};
       const botMessage = {
         id: Date.now() + 1,
         role: "assistant",
-        content: createDummyResponse(),
+        content: data.jawaban || data.message || "Tidak ada respons.",
+        model: selectedModel,
+        intent: data.intent,
+        latensi: data.latensi,
+        biaya_usd: data.biaya_usd,
       };
-
       setMessages((previous) => [...previous, botMessage]);
+    } catch (error) {
+      const errMsg =
+        error.response?.data?.message ||
+        "Layanan Chatbot AI sedang tidak tersedia. Pastikan backend dan AI service aktif.";
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: Date.now() + 1,
+          role: "assistant",
+          content: errMsg,
+        },
+      ]);
+    } finally {
       setIsSending(false);
       inputRef.current?.focus();
-    }, 800);
+    }
   };
 
   const handleClear = () => {
@@ -64,34 +91,53 @@ export default function ChatbotAI() {
     <div className="h-[calc(100vh-120px)] min-h-[500px] w-full rounded-xl bg-app-card p-4 shadow-sm sm:p-6">
       <div className="flex h-full flex-col">
         {/* Conversation Header */}
-        {hasConversation && (
-          <div className="mb-4 flex shrink-0 items-center justify-between border-b border-app-border pb-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
-                <FiMessageCircle size={21} />
-              </div>
-
-              <div>
-                <h2 className="text-sm font-semibold text-heading">
-                  Chatbot AI Kane Dimsum
-                </h2>
-                <p className="text-xs text-default">
-                  Asisten informasi stok bahan baku
-                </p>
-              </div>
+        <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-app-border pb-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
+              <FiMessageCircle size={21} />
             </div>
 
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={isSending}
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            >
-              <FiTrash2 size={15} />
-              <span className="hidden sm:inline">Hapus Percakapan</span>
-            </button>
+            <div>
+              <h2 className="text-sm font-semibold text-heading">
+                Chatbot AI Kane Dimsum
+              </h2>
+              <p className="text-xs text-default">
+                Asisten stok bahan baku, produk, pemesanan & SOP (RAG + Intent)
+              </p>
+            </div>
           </div>
-        )}
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="llm-model" className="text-xs font-medium text-default">
+              Model:
+            </label>
+            <select
+              id="llm-model"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              disabled={isSending}
+              className="rounded-lg border border-app-border bg-app-card px-2.5 py-1.5 text-xs font-medium text-heading outline-none focus:border-primary"
+            >
+              {MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+
+            {hasConversation && (
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isSending}
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
+              >
+                <FiTrash2 size={15} />
+                <span className="hidden sm:inline">Hapus Percakapan</span>
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Chat Content */}
         <div className="flex min-h-0 flex-1 flex-col">
@@ -105,6 +151,9 @@ export default function ChatbotAI() {
               <h1 className="mt-5 text-base font-bold text-primary sm:text-lg">
                 Halo! Ada yang bisa saya bantu?
               </h1>
+              <p className="mt-2 max-w-md text-xs text-default">
+                Tanyakan kondisi stok bahan baku, harga produk, cara pemesanan, atau penanganan keluhan Kane Dimsum.
+              </p>
             </div>
           ) : (
             /* Conversation */
@@ -133,6 +182,28 @@ export default function ChatbotAI() {
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{message.content}</p>
+                      {!isUser && message.intent && (
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-default">
+                          <span className="rounded bg-app-bg px-1.5 py-0.5">
+                            intent: {message.intent}
+                          </span>
+                          {message.model && (
+                            <span className="rounded bg-app-bg px-1.5 py-0.5">
+                              {message.model}
+                            </span>
+                          )}
+                          {message.latensi !== undefined && (
+                            <span className="rounded bg-app-bg px-1.5 py-0.5">
+                              {message.latensi}s
+                            </span>
+                          )}
+                          {message.biaya_usd !== undefined && (
+                            <span className="rounded bg-app-bg px-1.5 py-0.5">
+                              ${Number(message.biaya_usd).toFixed(6)}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -165,9 +236,10 @@ export default function ChatbotAI() {
             <input
               ref={inputRef}
               type="text"
+              maxLength={500}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              placeholder="Tanya seputar kondisi bahan baku!"
+              placeholder="Tanya seputar stok bahan baku, produk, atau SOP..."
               disabled={isSending}
               className="w-full min-w-0 bg-transparent py-3 text-sm text-heading outline-none placeholder:text-default/80 disabled:opacity-60"
             />
@@ -184,7 +256,7 @@ export default function ChatbotAI() {
 
           {hasConversation && (
             <p className="mt-2 text-center text-[10px] text-default">
-              Chatbot AI Kane Dimsum · Mode Demo
+              Chatbot AI Kane Dimsum · {MODELS.find((m) => m.id === model)?.label}
             </p>
           )}
         </form>

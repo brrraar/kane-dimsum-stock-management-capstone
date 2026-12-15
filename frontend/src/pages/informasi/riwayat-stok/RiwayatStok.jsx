@@ -1,12 +1,9 @@
+
 import { useEffect, useMemo, useState } from "react";
-import {
-  FiSearch,
-  FiEye,
-  FiChevronLeft,
-  FiChevronRight,
-  FiRefreshCw,
-} from "react-icons/fi";
+import { FiEye } from "react-icons/fi";
 import api from "../../../services/api";
+import TableSearch from "../../../components/common/TableSearch";
+import TablePagination from "../../../components/common/TablePagination";
 import PenyesuaianRiwayat from "./PenyesuaianRiwayat";
 
 const formatDate = (value) => {
@@ -54,7 +51,7 @@ export default function RiwayatStok() {
   const [endDate, setEndDate] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -87,11 +84,16 @@ export default function RiwayatStok() {
     fetchHistory();
   }, [search, type, startDate, endDate]);
 
-  const totalPages = Math.max(1, Math.ceil(history.length / rowsPerPage));
+  const totalPages =
+    rowsPerPage === "all"
+      ? 1
+      : Math.max(1, Math.ceil(history.length / rowsPerPage));
 
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
   const paginatedHistory = useMemo(() => {
+    if (rowsPerPage === "all") return history;
+
     const start = (safeCurrentPage - 1) * rowsPerPage;
     return history.slice(start, start + rowsPerPage);
   }, [history, safeCurrentPage, rowsPerPage]);
@@ -108,11 +110,17 @@ export default function RiwayatStok() {
     setStartDate("");
     setEndDate("");
     setCurrentPage(1);
+    setRowsPerPage(10);
+  };
+
+  const handleRowsPerPageChange = (value) => {
+    setRowsPerPage(value);
+    setCurrentPage(1);
   };
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, type, startDate, endDate]);
+  }, [search, type, startDate, endDate, rowsPerPage]);
 
   if (selectedTransaction) {
     return (
@@ -126,83 +134,60 @@ export default function RiwayatStok() {
   return (
     <div className="space-y-4 font-sans">
       <section className="rounded-xl border border-app-border bg-app-card p-4 shadow-sm">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex w-full max-w-[350px] items-center gap-2 rounded-lg border border-app-border bg-app-card px-3">
-              <FiSearch size={18} className="shrink-0 text-default" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") handleSearch();
-                }}
-                placeholder="Cari ID atau nama bahan..."
-                className="w-full min-w-0 bg-transparent py-2.5 text-sm text-heading outline-none placeholder:text-default/70"
-              />
-            </div>
+        <TableSearch
+          value={searchInput}
+          onChange={setSearchInput}
+          onSearch={handleSearch}
+          onReset={handleReset}
+          placeholder="Cari ID atau nama bahan..."
+          loading={loading}
+          canReset={Boolean(
+            searchInput || search || type || startDate || endDate,
+          )}
+        />
 
-            <button
-              type="button"
-              onClick={handleSearch}
-              className="rounded-lg bg-primary px-7 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-default">
+              Jenis Transaksi
+            </span>
+            <select
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
             >
-              Cari
-            </button>
+              <option value="">Semua Transaksi</option>
+              <option value="STOCK_IN">Stok Masuk</option>
+              <option value="STOCK_OUT">Stok Keluar</option>
+              <option value="ADJUSTMENT">Penyesuaian</option>
+            </select>
+          </label>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-app-border px-4 py-2.5 text-sm font-medium text-default transition hover:bg-app-bg"
-            >
-              <FiRefreshCw size={15} />
-              Reset
-            </button>
-          </div>
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-default">
+              Tanggal Awal
+            </span>
+            <input
+              type="date"
+              value={startDate}
+              max={endDate || undefined}
+              onChange={(event) => setStartDate(event.target.value)}
+              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+            />
+          </label>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="space-y-1">
-              <span className="text-xs font-medium text-default">
-                Jenis Transaksi
-              </span>
-              <select
-                value={type}
-                onChange={(event) => setType(event.target.value)}
-                className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
-              >
-                <option value="">Semua Transaksi</option>
-                <option value="STOCK_IN">Stok Masuk</option>
-                <option value="STOCK_OUT">Stok Keluar</option>
-                <option value="ADJUSTMENT">Penyesuaian</option>
-              </select>
-            </label>
-
-            <label className="space-y-1">
-              <span className="text-xs font-medium text-default">
-                Tanggal Awal
-              </span>
-              <input
-                type="date"
-                value={startDate}
-                max={endDate || undefined}
-                onChange={(event) => setStartDate(event.target.value)}
-                className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <span className="text-xs font-medium text-default">
-                Tanggal Akhir
-              </span>
-              <input
-                type="date"
-                value={endDate}
-                min={startDate || undefined}
-                onChange={(event) => setEndDate(event.target.value)}
-                className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
-              />
-            </label>
-          </div>
+          <label className="space-y-1">
+            <span className="text-xs font-medium text-default">
+              Tanggal Akhir
+            </span>
+            <input
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(event) => setEndDate(event.target.value)}
+              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+            />
+          </label>
         </div>
       </section>
 
@@ -268,7 +253,9 @@ export default function RiwayatStok() {
                     className="border-b border-primary/60 transition hover:bg-primary-light/30"
                   >
                     <td className="px-3 py-3 text-sm text-heading">
-                      {(safeCurrentPage - 1) * rowsPerPage + index + 1}
+                      {rowsPerPage === "all"
+                        ? index + 1
+                        : (safeCurrentPage - 1) * rowsPerPage + index + 1}
                     </td>
                     <td className="px-3 py-3 text-sm font-medium text-heading">
                       {item.id}
@@ -317,63 +304,16 @@ export default function RiwayatStok() {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-4 px-4 py-3">
-          <span className="text-xs text-default">
-            {history.length} transaksi ditemukan
-          </span>
-
-          <div className="flex items-center gap-3 text-default">
-            <button
-              type="button"
-              disabled={safeCurrentPage === 1 || loading}
-              onClick={() => setCurrentPage(1)}
-              className="text-sm font-bold disabled:opacity-30"
-              aria-label="Halaman pertama"
-            >
-              «
-            </button>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === 1 || loading}
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              className="disabled:opacity-30"
-              aria-label="Halaman sebelumnya"
-            >
-              <FiChevronLeft size={17} />
-            </button>
-
-            <span className="whitespace-nowrap text-xs font-semibold text-heading">
-              {history.length
-                ? `${(safeCurrentPage - 1) * rowsPerPage + 1} - ${Math.min(
-                    safeCurrentPage * rowsPerPage,
-                    history.length,
-                  )} dari ${history.length}`
-                : "0 dari 0"}
-            </span>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === totalPages || loading}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-              className="disabled:opacity-30"
-              aria-label="Halaman berikutnya"
-            >
-              <FiChevronRight size={17} />
-            </button>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === totalPages || loading}
-              onClick={() => setCurrentPage(totalPages)}
-              className="text-sm font-bold disabled:opacity-30"
-              aria-label="Halaman terakhir"
-            >
-              »
-            </button>
-          </div>
+        <div className="px-4 pb-4">
+          <TablePagination
+            currentPage={safeCurrentPage}
+            totalPages={totalPages}
+            rowsPerPage={rowsPerPage}
+            totalItems={history.length}
+            onPageChange={setCurrentPage}
+            onRowsPerPageChange={handleRowsPerPageChange}
+            itemLabel="transaksi"
+          />
         </div>
       </section>
     </div>

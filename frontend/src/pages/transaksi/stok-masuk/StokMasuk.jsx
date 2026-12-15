@@ -1,15 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  FiSearch,
-  FiPlus,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiChevronsRight,
-  FiArrowLeft,
-} from "react-icons/fi";
-
+import { FiPlus, FiArrowLeft } from "react-icons/fi";
 import ActionModal from "../../../components/modals/ActionsModal";
+import TableSearch from "../../../components/common/TableSearch";
+import TablePagination from "../../../components/common/TablePagination";
 import api from "../../../services/api";
 
 const getLocalDate = () => {
@@ -17,7 +10,6 @@ const getLocalDate = () => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 };
 
@@ -35,16 +27,14 @@ function StokMasuk() {
   const [transactions, setTransactions] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [inventory, setInventory] = useState([]);
-
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(createEmptyForm);
-
   const [modal, setModal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -75,9 +65,7 @@ function StokMasuk() {
         ]);
 
       setTransactions(transactionResponse.data.data || []);
-
       setMaterials(materialResponse.data.data || []);
-
       setInventory(inventoryResponse.data.data || []);
     } catch (err) {
       setError(
@@ -93,8 +81,9 @@ function StokMasuk() {
     fetchData();
   }, []);
 
+  // Filter pencarian
   const filteredTransactions = useMemo(() => {
-    const keyword = search.toLowerCase().trim();
+    const keyword = appliedSearch.toLowerCase().trim();
 
     return transactions.filter((item) =>
       [item.id, item.materialName, item.supplier, item.date]
@@ -102,17 +91,28 @@ function StokMasuk() {
         .toLowerCase()
         .includes(keyword),
     );
-  }, [transactions, search]);
+  }, [transactions, appliedSearch]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredTransactions.length / rowsPerPage),
-  );
+  // Pagination mendukung jumlah data 10-50 dan All
+  const totalPages =
+    rowsPerPage === "all"
+      ? 1
+      : Math.max(
+          1,
+          Math.ceil(filteredTransactions.length / Number(rowsPerPage)),
+        );
 
-  const displayedTransactions = filteredTransactions.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage,
-  );
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const displayedTransactions = useMemo(() => {
+    if (rowsPerPage === "all") {
+      return filteredTransactions;
+    }
+
+    const start = (safeCurrentPage - 1) * Number(rowsPerPage);
+
+    return filteredTransactions.slice(start, start + Number(rowsPerPage));
+  }, [filteredTransactions, safeCurrentPage, rowsPerPage]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -120,35 +120,54 @@ function StokMasuk() {
     }
   }, [currentPage, totalPages]);
 
+  // Perubahan form
   const handleFormChange = (event) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
       [name]: value,
+
       ...(name === "materialId"
         ? {
             unit:
               materials.find((item) => String(item.id) === value)?.unit || "",
           }
         : {}),
+
       ...(name === "date" && previous.expiryDate < value
         ? { expiryDate: "" }
         : {}),
     }));
   };
 
-  const handleSearch = (event) => {
-    setSearch(event.target.value);
+  // Pencarian
+  const handleSearch = () => {
+    setAppliedSearch(search.trim());
     setCurrentPage(1);
   };
 
+  // Reset pencarian
+  const handleReset = () => {
+    setSearch("");
+    setAppliedSearch("");
+    setCurrentPage(1);
+  };
+
+  // Perubahan jumlah data per halaman
+  const handleRowsPerPageChange = (value) => {
+    setRowsPerPage(value === "all" ? "all" : Number(value));
+    setCurrentPage(1);
+  };
+
+  // Buka form
   const handleOpenForm = () => {
     setForm(createEmptyForm());
     setError("");
     setShowForm(true);
   };
 
+  // Batalkan form
   const handleCancelForm = () => {
     setModal({
       type: "confirm",
@@ -161,6 +180,7 @@ function StokMasuk() {
     });
   };
 
+  // Simpan transaksi
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -225,6 +245,28 @@ function StokMasuk() {
     }
   };
 
+  // Modal
+  const renderModal = () =>
+    modal && (
+      <ActionModal
+        isOpen={true}
+        type={modal.type}
+        message={modal.message}
+        showCancel={modal.type === "confirm"}
+        confirmText={modal.type === "confirm" ? "Iya" : undefined}
+        cancelText="Tidak"
+        onCancel={() => setModal(null)}
+        onConfirm={() => {
+          if (modal.type === "confirm") {
+            modal.onConfirm?.();
+          } else {
+            setModal(null);
+          }
+        }}
+      />
+    );
+
+  // Halaman form tambah stok masuk
   if (showForm) {
     return (
       <>
@@ -258,6 +300,7 @@ function StokMasuk() {
                     required
                   >
                     <option value="">Pilih bahan baku...</option>
+
                     {materials.map((material) => (
                       <option key={material.id} value={material.id}>
                         {material.material_code || material.materialCode
@@ -424,62 +467,34 @@ function StokMasuk() {
           </form>
         </div>
 
-        {modal && (
-          <ActionModal
-            isOpen={true}
-            type={modal.type}
-            message={modal.message}
-            showCancel={modal.type === "confirm"}
-            confirmText={modal.type === "confirm" ? "Iya" : undefined}
-            cancelText="Tidak"
-            onCancel={() => setModal(null)}
-            onConfirm={() => {
-              if (modal.type === "confirm") {
-                modal.onConfirm?.();
-              } else {
-                setModal(null);
-              }
-            }}
-          />
-        )}
+        {renderModal()}
       </>
     );
   }
 
+  // Halaman daftar transaksi stok masuk
   return (
     <>
       <div className="rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative w-full sm:w-[260px]">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-default" />
-
-              <input
-                type="text"
-                value={search}
-                onChange={handleSearch}
-                placeholder="Tulis Bahan..."
-                className="w-full rounded-lg border border-app-border bg-app-card py-2 pl-10 pr-3 text-sm text-default outline-none placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary-light"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setCurrentPage(1)}
-              className="rounded-lg bg-primary px-7 py-2 text-sm font-medium text-white transition hover:bg-primary-hover"
-            >
-              Cari
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleOpenForm}
-            className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
-          >
-            <FiPlus size={17} />
-            Tambah Stok Masuk
-          </button>
+        <div className="mb-5">
+          <TableSearch
+            value={search}
+            onChange={setSearch}
+            onSearch={handleSearch}
+            onReset={handleReset}
+            placeholder="Tulis bahan..."
+            loading={loading}
+            canReset={Boolean(search || appliedSearch)}
+            actions={
+              <button
+                type="button"
+                onClick={handleOpenForm}
+                className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
+              >
+                Tambah Stok Masuk
+              </button>
+            }
+          />
         </div>
 
         {error && (
@@ -535,11 +550,17 @@ function StokMasuk() {
                     className="border-b border-app-border text-default transition hover:bg-primary-light/30"
                   >
                     <td className="px-3 py-4">
-                      {(currentPage - 1) * rowsPerPage + index + 1}
+                      {rowsPerPage === "all"
+                        ? index + 1
+                        : (safeCurrentPage - 1) * Number(rowsPerPage) +
+                          index +
+                          1}
                     </td>
 
                     <td className="px-3 py-4">{item.id}</td>
+
                     <td className="px-3 py-4">{item.date}</td>
+
                     <td className="px-3 py-4">{item.time}</td>
 
                     <td className="px-3 py-4 font-medium text-heading">
@@ -567,101 +588,18 @@ function StokMasuk() {
           </table>
         </div>
 
-        <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-2 text-sm text-default">
-            <span>Baris per halaman</span>
-
-            <select
-              value={rowsPerPage}
-              onChange={(event) => {
-                setRowsPerPage(Number(event.target.value));
-                setCurrentPage(1);
-              }}
-              className="rounded-md border border-app-border bg-app-card px-2 py-1.5 text-default outline-none focus:border-primary"
-            >
-              {[5, 10, 25, 50].map((number) => (
-                <option key={number} value={number}>
-                  {number}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-default">
-            <span className="mr-2">
-              {filteredTransactions.length === 0
-                ? "0 data"
-                : `${(currentPage - 1) * rowsPerPage + 1}–${Math.min(
-                    currentPage * rowsPerPage,
-                    filteredTransactions.length,
-                  )} dari ${filteredTransactions.length}`}
-            </span>
-
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(1)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman pertama"
-            >
-              <FiChevronsLeft size={18} />
-            </button>
-
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((page) => page - 1)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman sebelumnya"
-            >
-              <FiChevronLeft size={18} />
-            </button>
-
-            <span className="min-w-16 text-center">
-              {currentPage} / {totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((page) => page + 1)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman berikutnya"
-            >
-              <FiChevronRight size={18} />
-            </button>
-
-            <button
-              type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(totalPages)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman terakhir"
-            >
-              <FiChevronsRight size={18} />
-            </button>
-          </div>
-        </div>
+        <TablePagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          rowsPerPage={rowsPerPage}
+          totalItems={filteredTransactions.length}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={handleRowsPerPageChange}
+          itemLabel="data"
+        />
       </div>
 
-      {modal && (
-        <ActionModal
-          isOpen={true}
-          type={modal.type}
-          message={modal.message}
-          showCancel={modal.type === "confirm"}
-          confirmText={modal.type === "confirm" ? "Iya" : undefined}
-          cancelText="Tidak"
-          onCancel={() => setModal(null)}
-          onConfirm={() => {
-            if (modal.type === "confirm") {
-              modal.onConfirm?.();
-            } else {
-              setModal(null);
-            }
-          }}
-        />
-      )}
+      {renderModal()}
     </>
   );
 }

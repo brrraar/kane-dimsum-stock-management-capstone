@@ -4,19 +4,18 @@ import {
   FiCheckCircle,
   FiClock,
   FiAlertCircle,
-  FiPlus,
   FiEye,
-  FiChevronLeft,
-  FiChevronRight,
   FiMinusCircle,
   FiPlusCircle,
-  FiSearch,
   FiCalendar,
   FiXCircle,
 } from "react-icons/fi";
 
 import api from "../../../services/api";
+import DetailOpname from "./DetailOpname";
 import ActionModal from "../../../components/modals/ActionsModal";
+import TableSearch from "../../../components/common/TableSearch";
+import TablePagination from "../../../components/common/TablePagination";
 import {
   OpnamePage,
   Field,
@@ -85,6 +84,7 @@ function StatusBadge({ status }) {
     Berlangsung: "border-yellow-200 bg-yellow-50 text-yellow-700",
     Selisih: "border-red-200 bg-red-50 text-primary",
   };
+
   return (
     <span
       className={`inline-flex rounded-md border px-3 py-1 text-xs font-semibold ${styles[status] || styles.Berlangsung}`}
@@ -410,13 +410,15 @@ function HasilOpname({
     (item) => Number(item.difference) > 0,
   ).length;
 
-  const shortageItems = draft.items.filter(
-    (item) => Number(item.difference) < 0,
+  const adjustmentItems = draft.items.filter(
+    (item) => Number(item.difference) !== 0,
   );
 
   const getBatches = (materialId) =>
     availableBatches.filter(
-      (batch) => Number(batch.material_id) === Number(materialId),
+      (batch) =>
+        Number(batch.material_id) === Number(materialId) &&
+        Number(batch.remaining_quantity) > 0,
     );
 
   const getAllocatedTotal = (materialId) =>
@@ -440,22 +442,23 @@ function HasilOpname({
     });
   };
 
-  const allocationErrors = shortageItems.filter((item) => {
+  const allocationErrors = adjustmentItems.filter((item) => {
     const allocated = getAllocatedTotal(item.id);
     const required = Math.abs(Number(item.difference));
-
+    const isShortage = Number(item.difference) < 0;
     const selected = allocations[item.id] || [];
 
     const invalid = selected.some((allocation) => {
       const batch = getBatches(item.id).find(
         (entry) => Number(entry.batch_id) === Number(allocation.batchId),
       );
+      const quantity = Number(allocation.quantity);
 
       return (
         !batch ||
-        !Number.isFinite(Number(allocation.quantity)) ||
-        Number(allocation.quantity) <= 0 ||
-        Number(allocation.quantity) > Number(batch.remaining_quantity) ||
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        (isShortage && quantity > Number(batch.remaining_quantity)) ||
         !/^\d+(\.\d{1,3})?$/.test(String(allocation.quantity))
       );
     });
@@ -468,7 +471,7 @@ function HasilOpname({
   const handleSave = async () => {
     if (!canConfirm) return;
 
-    const batchAllocations = shortageItems.map((item) => ({
+    const batchAllocations = adjustmentItems.map((item) => ({
       materialId: item.id,
       batches: (allocations[item.id] || []).map((allocation) => ({
         batchId: Number(allocation.batchId),
@@ -581,14 +584,16 @@ function HasilOpname({
             Penyesuaian Batch
           </h3>
 
-          {shortageItems.length === 0 && (
+          {adjustmentItems.length === 0 && (
             <p className="rounded-lg bg-app-bg p-4 text-sm text-default">
-              Tidak ada bahan baku yang mengalami kekurangan stok.
+              Semua stok fisik sesuai dengan stok sistem. Tidak ada penyesuaian
+              batch.
             </p>
           )}
 
-          {shortageItems.map((item) => {
+          {adjustmentItems.map((item) => {
             const batches = getBatches(item.id);
+            const isShortage = Number(item.difference) < 0;
             const required = Math.abs(Number(item.difference));
             const allocated = getAllocatedTotal(item.id);
             const validTotal = Math.abs(allocated - required) <= 0.0001;
@@ -601,8 +606,11 @@ function HasilOpname({
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
                     <h4 className="font-semibold text-heading">{item.name}</h4>
-                    <p className="text-sm text-red-600">
-                      Kekurangan {formatQuantity(required)} {item.unit}
+                    <p
+                      className={`text-sm ${isShortage ? "text-red-600" : "text-blue-700"}`}
+                    >
+                      {isShortage ? "Kekurangan" : "Kelebihan"}{" "}
+                      {formatQuantity(required)} {item.unit}
                     </p>
                   </div>
 
@@ -648,11 +656,17 @@ function HasilOpname({
                             </p>
                           </div>
 
-                          <Field label={`Jumlah dikurangi (${item.unit})`}>
+                          <Field
+                            label={`${isShortage ? "Jumlah dikurangi" : "Jumlah ditambahkan"} (${item.unit})`}
+                          >
                             <input
                               type="number"
                               min="0"
-                              max={Number(batch.remaining_quantity)}
+                              max={
+                                isShortage
+                                  ? Number(batch.remaining_quantity)
+                                  : undefined
+                              }
                               step="0.001"
                               value={selected?.quantity ?? ""}
                               onChange={(event) =>
@@ -681,15 +695,18 @@ function HasilOpname({
             Informasi Penyesuaian Stok
           </p>
           <p className="mt-1 text-xs leading-relaxed text-yellow-800">
-            Stok kurang akan dikurangi dari batch yang dipilih. Stok lebih akan
-            dibuat sebagai batch baru dengan tanggal opname.
+            Penyesuaian stok dilakukan pada batch yang masih memiliki sisa stok.
+            Batch dengan sisa stok 0 tetap tersimpan sebagai riwayat, tetapi
+            tidak dapat dipilih kembali. Sistem tidak membuat batch baru saat
+            penyesuaian stok opname.
           </p>
         </div>
 
         {allocationErrors.length > 0 && (
           <p className="mt-4 text-sm text-red-600">
-            Periksa kembali jumlah alokasi batch. Total alokasi harus sama
-            dengan selisih kekurangan setiap bahan.
+            Periksa kembali jumlah alokasi batch. Total alokasi setiap bahan
+            harus sama dengan nilai absolut selisih stok. Untuk kekurangan,
+            jumlah pengurangan tidak boleh melebihi sisa stok batch.
           </p>
         )}
 
@@ -738,186 +755,6 @@ function HasilOpname({
   );
 }
 
-function DetailOpname({ data, onBack }) {
-  const matched = data.items.filter(
-    (item) => Number(item.difference) === 0,
-  ).length;
-  const shortage = data.items.filter(
-    (item) => Number(item.difference) < 0,
-  ).length;
-  const excess = data.items.filter(
-    (item) => Number(item.difference) > 0,
-  ).length;
-  const status =
-    data.status === "CANCELLED"
-      ? "Dibatalkan"
-      : shortage + excess > 0
-        ? "Selisih"
-        : "Selesai";
-  const statusStyle =
-    status === "Dibatalkan"
-      ? "bg-gray-100 text-gray-600 border-gray-200"
-      : status === "Selisih"
-        ? "bg-red-50 text-primary border-red-200"
-        : "bg-green-50 text-green-700 border-green-200";
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
-      <div className="flex h-14 items-center gap-4 bg-primary px-5 text-white">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Kembali"
-          className="rounded-lg p-1 transition hover:bg-white/15"
-        >
-          <FiChevronLeft size={22} />
-        </button>
-        <h1 className="text-base font-semibold">Detail Stok Opname</h1>
-      </div>
-      <div className="p-4 md:p-7">
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-lg font-bold text-heading">{data.code}</h2>
-            <p className="mt-1 text-xs text-default">
-              {data.status === "CANCELLED"
-                ? "Detail opname yang dibatalkan"
-                : "Detail hasil pemeriksaan persediaan"}
-            </p>
-          </div>
-          <span
-            className={`w-fit rounded-md border px-3 py-1.5 text-xs font-semibold ${statusStyle}`}
-          >
-            {status}
-          </span>
-        </div>
-
-        <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-app-border p-5 sm:grid-cols-2">
-          <div>
-            <p className="text-xs text-default">Tanggal Opname</p>
-            <p className="mt-1 text-sm font-semibold text-heading">
-              {formatDate(data.date)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-default">Nama Pegawai</p>
-            <p className="mt-1 text-sm font-semibold text-heading">
-              {data.employeeName || "-"}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-default">Jumlah Bahan Diperiksa</p>
-            <p className="mt-1 text-sm font-semibold text-heading">
-              {data.items.length} bahan
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-default">Status Konfirmasi</p>
-            <p className="mt-1 text-sm font-semibold text-heading">
-              {data.status === "CANCELLED" ? "Dibatalkan" : "Dikonfirmasi"}
-            </p>
-          </div>
-        </div>
-
-        <h2 className="mb-4 text-base font-bold text-heading">
-          Hasil Penghitungan
-        </h2>
-        <div className="overflow-x-auto rounded-lg border border-app-border">
-          <table className="w-full min-w-[850px] table-fixed border-collapse text-sm">
-            <colgroup>
-              <col className="w-[7%]" />
-              <col className="w-[21%]" />
-              <col className="w-[17%]" />
-              <col className="w-[17%]" />
-              <col className="w-[17%]" />
-              <col className="w-[21%]" />
-            </colgroup>
-            <thead>
-              <tr className="bg-primary text-center text-white">
-                {[
-                  "No",
-                  "Nama Bahan",
-                  "Stok Sistem",
-                  "Stok Fisik",
-                  "Selisih",
-                  "Keterangan",
-                ].map((heading) => (
-                  <th key={heading} className="px-3 py-3">
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className="border-b border-app-border text-center text-default last:border-0"
-                >
-                  <td className="px-3 py-3">{index + 1}</td>
-                  <td className="px-3 py-3 text-left font-medium text-heading">
-                    {item.name}
-                  </td>
-                  <td className="px-3 py-3">
-                    {formatQuantity(item.stock)} {item.unit}
-                  </td>
-                  <td className="px-3 py-3">
-                    {item.physicalStock === ""
-                      ? "-"
-                      : `${formatQuantity(item.physicalStock)} ${item.unit}`}
-                  </td>
-                  <td className="px-3 py-3">
-                    <span
-                      className={`font-bold ${item.difference < 0 ? "text-red-600" : item.difference > 0 ? "text-green-700" : "text-default"}`}
-                    >
-                      {item.difference > 0 ? "+" : ""}
-                      {formatQuantity(item.difference)} {item.unit}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 text-left">{item.note || "-"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="mt-6 rounded-xl border border-app-border p-4 md:p-5">
-          <h2 className="mb-4 text-sm font-bold text-heading">
-            Ringkasan Hasil Opname
-          </h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <ResultSummary
-              label="Total Bahan"
-              value={data.items.length}
-              color="text-default"
-            />
-            <ResultSummary
-              label="Sesuai"
-              value={matched}
-              color="text-green-700"
-              icon={<FiCheckCircle />}
-            />
-            <ResultSummary
-              label="Stok Kurang"
-              value={shortage}
-              color="text-red-600"
-              icon={<FiMinusCircle />}
-            />
-            <ResultSummary
-              label="Stok Lebih"
-              value={excess}
-              color="text-blue-700"
-              icon={<FiPlusCircle />}
-            />
-          </div>
-        </div>
-        <div className="mt-7">
-          <OpnameButton onClick={onBack}>Kembali</OpnameButton>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function StokOpname() {
   const [records, setRecords] = useState([]);
   const [materials, setMaterials] = useState([]);
@@ -928,16 +765,17 @@ export default function StokOpname() {
   const [modal, setModal] = useState(null);
   const [availableBatches, setAvailableBatches] = useState([]);
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [dateFilter, setDateFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState("14");
+  const [pageSize, setPageSize] = useState(10);
 
   const loadRecords = useCallback(async () => {
     const params = {};
 
-    if (search.trim()) params.search = search.trim();
+    if (appliedSearch.trim()) params.search = appliedSearch.trim();
 
     if (dateFilter === "7days") {
       const today = getLocalDate();
@@ -954,7 +792,7 @@ export default function StokOpname() {
 
     const response = await api.get("/stock-opname", { params });
     setRecords(response.data.data || []);
-  }, [search, dateFilter, dateFrom, dateTo]);
+  }, [appliedSearch, dateFilter, dateFrom, dateTo]);
 
   const loadMaterials = useCallback(async () => {
     const [materialsResponse, inventoryResponse] = await Promise.all([
@@ -1038,15 +876,17 @@ export default function StokOpname() {
       ? 1
       : Math.max(1, Math.ceil(displayedRecords.length / Number(pageSize)));
 
+  const safePage = Math.min(page, totalPages);
+
   const visibleRecords = useMemo(() => {
     if (pageSize === "all") return displayedRecords;
-    const start = (page - 1) * Number(pageSize);
+    const start = (safePage - 1) * Number(pageSize);
     return displayedRecords.slice(start, start + Number(pageSize));
-  }, [displayedRecords, page, pageSize]);
+  }, [displayedRecords, safePage, pageSize]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, dateFilter, dateFrom, dateTo, pageSize]);
+  }, [appliedSearch, dateFilter, dateFrom, dateTo, pageSize]);
 
   const summary = useMemo(() => {
     const completed = displayedRecords.filter(
@@ -1073,9 +913,8 @@ export default function StokOpname() {
       });
       const data = response.data.data;
 
-      // Bersihkan filter agar opname yang baru dibuat langsung terlihat
-      // ketika pengguna kembali ke halaman riwayat.
       setSearch("");
+      setAppliedSearch("");
       setDateFilter("all");
       setDateFrom("");
       setDateTo("");
@@ -1235,32 +1074,54 @@ export default function StokOpname() {
 
   const openRecord = async (record) => {
     setProcessing(true);
+
     try {
       const response = await api.get(`/stock-opname/${record.id}`);
       const data = response.data.data;
-      const items = data.items.map((item) => ({
-        id: Number(item.material_id),
-        code: item.material_code,
-        name: item.material_name,
-        stock: Number(item.system_quantity),
-        physicalStock:
-          item.physical_quantity === null ? "" : Number(item.physical_quantity),
-        difference:
-          item.difference_quantity === null
-            ? null
-            : Number(item.difference_quantity),
-        unit: item.unit,
-        note: item.notes || "",
-      }));
+
       setDraft({
         id: data.id,
         code: data.opname_code,
+        opname_code: data.opname_code,
         date: normalizeDate(data.opname_date),
+        opname_date: normalizeDate(data.opname_date),
         employeeName: data.officer_name || "-",
-        items,
-        readOnly: data.status !== "DRAFT",
+        officer_name: data.officer_name || "-",
         status: data.status,
+        adjustment_transaction_id: data.adjustment_transaction_id,
+        confirmed_at: data.confirmed_at,
+        items: data.items.map((item) => ({
+          id: Number(item.id),
+          material_id: Number(item.material_id),
+          material_code: item.material_code,
+          code: item.material_code,
+          material_name: item.material_name,
+          name: item.material_name,
+          stock: Number(item.system_quantity),
+          system_quantity: Number(item.system_quantity),
+          physicalStock:
+            item.physical_quantity === null
+              ? ""
+              : Number(item.physical_quantity),
+          physical_quantity:
+            item.physical_quantity === null
+              ? null
+              : Number(item.physical_quantity),
+          difference:
+            item.difference_quantity === null
+              ? null
+              : Number(item.difference_quantity),
+          difference_quantity:
+            item.difference_quantity === null
+              ? null
+              : Number(item.difference_quantity),
+          unit: item.unit,
+          note: item.notes || "",
+          notes: item.notes || "",
+          batches: item.batches || [],
+        })),
       });
+
       setScreen(data.status === "DRAFT" ? "input" : "detail");
     } catch (error) {
       setModal({
@@ -1418,9 +1279,6 @@ export default function StokOpname() {
       <section className="overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
         <div className="flex flex-col gap-3 border-b border-app-border p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-primary">
-              Kane Dimsum Stok Opname
-            </h1>
             <p className="mt-1 text-sm text-default">
               Terakhir dilakukan:{" "}
               {records[0] ? formatDate(records[0].opname_date) : "-"}
@@ -1430,28 +1288,30 @@ export default function StokOpname() {
             type="button"
             disabled={loading || processing || materials.length === 0}
             onClick={() => setScreen("setup")}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <FiPlus size={17} /> Mulai Stok Opname
+            Mulai Stok Opname
           </button>
         </div>
 
         <div className="p-3 md:p-5">
-          <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="relative">
-              <FiSearch
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default"
-                size={17}
-              />
-              <input
-                type="search"
+          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start">
+            <div className="min-w-0 flex-1">
+              <TableSearch
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={setSearch}
+                onSearch={() => setAppliedSearch(search.trim())}
+                onReset={() => {
+                  setSearch("");
+                  setAppliedSearch("");
+                }}
                 placeholder="Cari kode opname, kode bahan, atau nama bahan..."
-                className={`${inputClass} pl-10`}
+                loading={loading}
+                canReset={Boolean(search || appliedSearch)}
               />
             </div>
-            <div className="relative">
+
+            <div className="relative w-full md:max-w-xs">
               <FiCalendar
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-default"
                 size={17}
@@ -1490,34 +1350,6 @@ export default function StokOpname() {
               </Field>
             </div>
           )}
-
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="opname-page-size"
-                className="text-sm text-default"
-              >
-                Tampilkan
-              </label>
-              <select
-                id="opname-page-size"
-                value={pageSize}
-                onChange={(event) => setPageSize(event.target.value)}
-                className="rounded-lg border border-app-border bg-app-card px-3 py-2 text-sm text-heading outline-none focus:border-primary"
-              >
-                <option value="5">5</option>
-                <option value="10">10</option>
-                <option value="14">14</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="all">Semua</option>
-              </select>
-              <span className="text-sm text-default">data per halaman</span>
-            </div>
-            <p className="text-sm text-default">
-              Total {displayedRecords.length} data
-            </p>
-          </div>
 
           <div className="overflow-x-auto rounded-lg border border-app-border">
             <table className="w-full min-w-[760px] border-collapse text-left">
@@ -1559,7 +1391,7 @@ export default function StokOpname() {
                       <td className="px-4 py-3 text-center text-sm text-default">
                         {pageSize === "all"
                           ? index + 1
-                          : (page - 1) * Number(pageSize) + index + 1}
+                          : (safePage - 1) * Number(pageSize) + index + 1}
                       </td>
                       <td className="px-4 py-3 text-center text-sm font-semibold text-heading">
                         {record.opname_code}
@@ -1601,47 +1433,20 @@ export default function StokOpname() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-app-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-default">
-            Menampilkan{" "}
-            {displayedRecords.length === 0
-              ? 0
-              : pageSize === "all"
-                ? 1
-                : (page - 1) * Number(pageSize) + 1}
-            –
-            {pageSize === "all"
-              ? displayedRecords.length
-              : Math.min(page * Number(pageSize), displayedRecords.length)}{" "}
-            dari {displayedRecords.length} data
-          </p>
-          {pageSize !== "all" && (
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-                aria-label="Halaman sebelumnya"
-                className="rounded-lg border border-app-border p-2 text-default transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <FiChevronLeft size={17} />
-              </button>
-              <span className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
-                {page} / {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() =>
-                  setPage((current) => Math.min(totalPages, current + 1))
-                }
-                aria-label="Halaman berikutnya"
-                className="rounded-lg border border-app-border p-2 text-default transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <FiChevronRight size={17} />
-              </button>
-            </div>
-          )}
+        <div className="border-t border-app-border px-5 py-4">
+          <TablePagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            rowsPerPage={pageSize}
+            totalItems={displayedRecords.length}
+            onPageChange={setPage}
+            onRowsPerPageChange={(value) => {
+              setPageSize(value === "all" ? "all" : Number(value));
+              setPage(1);
+            }}
+            itemLabel="data"
+            rowsOptions={[10, 20, 30, 40, 50, "all"]}
+          />
         </div>
       </section>
 

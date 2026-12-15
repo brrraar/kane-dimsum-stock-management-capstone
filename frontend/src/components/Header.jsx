@@ -55,17 +55,17 @@ function Header({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Pastikan notifications selalu berupa array
   const notificationList = Array.isArray(notifications) ? notifications : [];
 
-  // Menghitung notifikasi belum dibaca
   const unreadNotifications = notificationList.filter(
     (item) => !isNotificationRead(item),
   );
 
   const unreadCount = unreadNotifications.length;
 
-  // Menutup dropdown ketika klik di luar
+  const hasPendingReadNotification =
+    unreadCount === 0 && notificationList.length > 0;
+
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -98,6 +98,11 @@ function Header({
     onNotificationClick?.(notification);
   };
 
+  // Tandai semua sudah dibaca
+  const handleMarkAllAsRead = () => {
+    onMarkAllAsRead?.();
+  };
+
   return (
     <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-app-border bg-app-card px-4 shadow-sm md:h-[84px] md:px-8">
       {/* LEFT SECTION */}
@@ -107,7 +112,7 @@ function Header({
           type="button"
           onClick={onMenuClick}
           aria-label="Buka menu"
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-default transition hover:bg-primary-light hover:text-primary md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-default transition-transform duration-200 hover:scale-105 active:scale-95 md:hidden"
         >
           <FiMenu size={23} />
         </button>
@@ -117,26 +122,40 @@ function Header({
           {/* NOTIFICATION BUTTON */}
           <button
             type="button"
-            aria-label={`Notifikasi, ${unreadCount} belum dibaca`}
+            aria-label={
+              unreadCount > 0
+                ? `Notifikasi, ${unreadCount} belum dibaca`
+                : hasPendingReadNotification
+                  ? "Masih ada notifikasi yang belum diselesaikan"
+                  : "Tidak ada notifikasi aktif"
+            }
             aria-expanded={isOpen}
             onClick={() => setIsOpen((prev) => !prev)}
-            className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
-              isOpen
-                ? "bg-primary-light text-primary"
-                : "text-default hover:bg-primary-light hover:text-primary"
-            }`}
+            className="group relative flex h-10 w-10 shrink-0 items-center justify-center text-default"
           >
-            <FiBell className="h-5 w-5" />
+            {/* BELL ICON */}
+            <FiBell
+              className={`h-5 w-5 transition-all duration-200 ease-out group-hover:scale-125 group-active:scale-95 ${
+                isOpen ? "scale-110 text-primary" : ""
+              }`}
+            />
 
             {/* NOTIFICATION BADGE */}
-            {unreadCount > 0 && (
+            {unreadCount > 0 ? (
+              // MERAH: Ada notifikasi belum dibaca
               <span
-                key={unreadCount}
-                className="absolute -right-1 -top-1 z-20 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-app-card bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white shadow-md"
+                key={`unread-${unreadCount}`}
+                className="absolute -right-0.5 top-0 z-20 flex h-5 min-w-5 origin-center items-center justify-center rounded-full border-2 border-app-card bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white shadow-md transition-transform duration-200 ease-out group-hover:scale-125 group-active:scale-95"
               >
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
-            )}
+            ) : hasPendingReadNotification ? (
+              // KUNING: Sudah dibaca, tetapi masih aktif
+              <span
+                className="absolute right-0 top-0 z-20 h-3.5 w-3.5 origin-center rounded-full border-2 border-app-card bg-yellow-400 shadow-md transition-transform duration-200 ease-out group-hover:scale-125 group-active:scale-95"
+                aria-label="Masih ada notifikasi aktif"
+              />
+            ) : null}
           </button>
 
           {/* NOTIFICATION DROPDOWN */}
@@ -165,14 +184,17 @@ function Header({
                 <p className="mt-1 text-xs text-slate-500">
                   {unreadCount > 0
                     ? `${unreadCount} notifikasi belum dibaca`
-                    : "Semua notifikasi sudah dibaca"}
+                    : hasPendingReadNotification
+                      ? `${notificationList.length} notifikasi masih aktif`
+                      : "Tidak ada notifikasi aktif"}
                 </p>
               </div>
 
+              {/* MARK ALL AS READ */}
               {unreadCount > 0 && (
                 <button
                   type="button"
-                  onClick={onMarkAllAsRead}
+                  onClick={handleMarkAllAsRead}
                   className="shrink-0 text-xs font-semibold text-primary transition hover:opacity-70"
                 >
                   Tandai semua dibaca
@@ -232,7 +254,7 @@ function Header({
                           </p>
 
                           {!isRead && (
-                            <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-slate-500" />
+                            <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-red-500" />
                           )}
                         </div>
 

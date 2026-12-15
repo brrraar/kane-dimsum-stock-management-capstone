@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../services/api";
 import ActionModal from "../../components/modals/ActionsModal";
+import TableSearch from "../../components/common/TableSearch";
+import TablePagination from "../../components/common/TablePagination";
 
 const categories = ["Daging", "Sayuran", "Bumbu", "Tepung", "Lainnya"];
 const units = ["kg", "gram", "liter", "ml", "pcs", "pack"];
@@ -38,6 +40,7 @@ function MasterData({ onDeletedPageChange }) {
   const [materials, setMaterials] = useState([]);
   const [deletedMaterials, setDeletedMaterials] = useState([]);
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -92,7 +95,7 @@ function MasterData({ onDeletedPageChange }) {
     try {
       const [activeResponse, inactiveResponse] = await Promise.all([
         api.get("/materials", {
-          params: { status: "active", search },
+          params: { status: "active", search: appliedSearch },
         }),
         api.get("/materials", {
           params: { status: "inactive" },
@@ -114,43 +117,48 @@ function MasterData({ onDeletedPageChange }) {
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [appliedSearch]);
 
   useEffect(() => {
     loadMaterials();
   }, [loadMaterials]);
 
   const filteredMaterials = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+    const keyword = appliedSearch.trim().toLowerCase();
 
     return materials.filter((material) =>
       `${material.code} ${material.name} ${material.category}`
         .toLowerCase()
         .includes(keyword),
     );
-  }, [materials, search]);
+  }, [materials, appliedSearch]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMaterials.length / rowsPerPage),
-  );
+  const totalPages =
+    rowsPerPage === "all"
+      ? 1
+      : Math.max(1, Math.ceil(filteredMaterials.length / Number(rowsPerPage)));
 
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
-  const displayedMaterials = filteredMaterials.slice(
-    (safeCurrentPage - 1) * rowsPerPage,
-    safeCurrentPage * rowsPerPage,
-  );
+  const displayedMaterials = useMemo(() => {
+    if (rowsPerPage === "all") {
+      return filteredMaterials;
+    }
 
- const resetForm = () => {
-   if (formData.image.startsWith("blob:")) {
-     URL.revokeObjectURL(formData.image);
-   }
+    const start = (safeCurrentPage - 1) * Number(rowsPerPage);
 
-   setFormData(emptyForm);
-   setImageFile(null);
-   setEditingId(null);
- };
+    return filteredMaterials.slice(start, start + Number(rowsPerPage));
+  }, [filteredMaterials, safeCurrentPage, rowsPerPage]);
+
+  const resetForm = () => {
+    if (formData.image.startsWith("blob:")) {
+      URL.revokeObjectURL(formData.image);
+    }
+
+    setFormData(emptyForm);
+    setImageFile(null);
+    setEditingId(null);
+  };
 
   const openAddForm = () => {
     resetForm();
@@ -158,19 +166,19 @@ function MasterData({ onDeletedPageChange }) {
     setShowDeleted(false);
   };
 
-const openEditForm = (material) => {
-  setFormData({
-    name: material.name,
-    category: material.category,
-    unit: material.unit,
-    minimumStock: String(material.minimumStock),
-    image: material.image,
-  });
+  const openEditForm = (material) => {
+    setFormData({
+      name: material.name,
+      category: material.category,
+      unit: material.unit,
+      minimumStock: String(material.minimumStock),
+      image: material.image,
+    });
 
-  setImageFile(null);
-  setEditingId(material.id);
-  setShowForm(true);
-};
+    setImageFile(null);
+    setEditingId(material.id);
+    setShowForm(true);
+  };
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -181,120 +189,120 @@ const openEditForm = (material) => {
     }));
   };
 
-const handleImageChange = (event) => {
-  const file = event.target.files?.[0];
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  if (!["image/png", "image/jpeg"].includes(file.type)) {
-    showActionModal({
-      type: "error",
-      title: "Format Gambar Tidak Valid",
-      message: "Pilih gambar dengan format PNG atau JPG.",
-    });
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      showActionModal({
+        type: "error",
+        title: "Format Gambar Tidak Valid",
+        message: "Pilih gambar dengan format PNG atau JPG.",
+      });
 
-    event.target.value = "";
-    return;
-  }
+      event.target.value = "";
+      return;
+    }
 
-  if (file.size > 3 * 1024 * 1024) {
-    showActionModal({
-      type: "error",
-      title: "Ukuran Gambar Terlalu Besar",
-      message: "Ukuran gambar maksimal 3 MB.",
-    });
+    if (file.size > 3 * 1024 * 1024) {
+      showActionModal({
+        type: "error",
+        title: "Ukuran Gambar Terlalu Besar",
+        message: "Ukuran gambar maksimal 3 MB.",
+      });
 
-    event.target.value = "";
-    return;
-  }
+      event.target.value = "";
+      return;
+    }
 
-  if (formData.image.startsWith("blob:")) {
-    URL.revokeObjectURL(formData.image);
-  }
+    if (formData.image.startsWith("blob:")) {
+      URL.revokeObjectURL(formData.image);
+    }
 
-  setImageFile(file);
+    setImageFile(file);
 
-  setFormData((previous) => ({
-    ...previous,
-    image: URL.createObjectURL(file),
-  }));
-};
+    setFormData((previous) => ({
+      ...previous,
+      image: URL.createObjectURL(file),
+    }));
+  };
 
- const handleSubmit = async (event) => {
-   event.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-   if (submitting) return;
+    if (submitting) return;
 
-   if (!formData.name.trim() || formData.minimumStock === "") {
-     showActionModal({
-       type: "error",
-       title: "Data Belum Lengkap",
-       message: "Nama bahan dan stok minimum wajib diisi.",
-     });
-     return;
-   }
+    if (!formData.name.trim() || formData.minimumStock === "") {
+      showActionModal({
+        type: "error",
+        title: "Data Belum Lengkap",
+        message: "Nama bahan dan stok minimum wajib diisi.",
+      });
+      return;
+    }
 
-   if (
-     !Number.isFinite(Number(formData.minimumStock)) ||
-     Number(formData.minimumStock) < 0
-   ) {
-     showActionModal({
-       type: "error",
-       title: "Stok Tidak Valid",
-       message: "Stok minimum harus berupa angka nol atau lebih.",
-     });
-     return;
-   }
+    if (
+      !Number.isFinite(Number(formData.minimumStock)) ||
+      Number(formData.minimumStock) < 0
+    ) {
+      showActionModal({
+        type: "error",
+        title: "Stok Tidak Valid",
+        message: "Stok minimum harus berupa angka nol atau lebih.",
+      });
+      return;
+    }
 
-   const isEditing = Boolean(editingId);
-   const materialName = formData.name.trim();
+    const isEditing = Boolean(editingId);
+    const materialName = formData.name.trim();
 
-   const payload = new FormData();
+    const payload = new FormData();
 
-   payload.append("name", materialName);
-   payload.append("category", formData.category);
-   payload.append("unit", formData.unit);
-   payload.append("minimum_stock", String(Number(formData.minimumStock)));
+    payload.append("name", materialName);
+    payload.append("category", formData.category);
+    payload.append("unit", formData.unit);
+    payload.append("minimum_stock", String(Number(formData.minimumStock)));
 
-   if (imageFile) {
-     payload.append("image", imageFile);
-   }
+    if (imageFile) {
+      payload.append("image", imageFile);
+    }
 
-   setSubmitting(true);
+    setSubmitting(true);
 
-   try {
-     if (isEditing) {
-       await api.put(`/materials/${editingId}`, payload);
-     } else {
-       await api.post("/materials", payload);
-     }
+    try {
+      if (isEditing) {
+        await api.put(`/materials/${editingId}`, payload);
+      } else {
+        await api.post("/materials", payload);
+      }
 
-     await loadMaterials();
+      await loadMaterials();
 
-     resetForm();
-     setShowForm(false);
+      resetForm();
+      setShowForm(false);
 
-     showActionModal({
-       type: "success",
-       title: isEditing ? "Berhasil Diperbarui!" : "Berhasil Ditambahkan!",
-       message: `Data bahan baku ${materialName} berhasil ${
-         isEditing ? "diperbarui" : "ditambahkan"
-       }.`,
-     });
-   } catch (error) {
-     console.error("Save material error:", error);
+      showActionModal({
+        type: "success",
+        title: isEditing ? "Berhasil Diperbarui!" : "Berhasil Ditambahkan!",
+        message: `Data bahan baku ${materialName} berhasil ${
+          isEditing ? "diperbarui" : "ditambahkan"
+        }.`,
+      });
+    } catch (error) {
+      console.error("Save material error:", error);
 
-     showActionModal({
-       type: "error",
-       title: "Gagal Menyimpan",
-       message:
-         error.response?.data?.message ||
-         "Terjadi kesalahan saat menyimpan bahan baku.",
-     });
-   } finally {
-     setSubmitting(false);
-   }
- };
+      showActionModal({
+        type: "error",
+        title: "Gagal Menyimpan",
+        message:
+          error.response?.data?.message ||
+          "Terjadi kesalahan saat menyimpan bahan baku.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleDelete = (material) => {
     showActionModal({
@@ -727,45 +735,41 @@ const handleImageChange = (event) => {
   return (
     <>
       <section className="relative rounded-xl border border-app-border bg-app-card p-5 shadow-sm md:p-6">
-        <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-heading">
-              Master Data Bahan Baku
-            </h1>
-            <p className="mt-1 text-sm text-default">
-              Kelola informasi bahan baku Kane Dimsum.
-            </p>
-          </div>
+        <TableSearch
+          value={search}
+          onChange={setSearch}
+          onSearch={() => {
+            setCurrentPage(1);
+            setAppliedSearch(search.trim());
+          }}
+          onReset={() => {
+            setSearch("");
+            setCurrentPage(1);
+            setAppliedSearch("");
+          }}
+          placeholder="Cari bahan..."
+          loading={loading}
+          canReset={Boolean(search || appliedSearch)}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={openAddForm}
+                className="h-10 rounded-lg bg-primary px-5 text-sm font-medium text-white transition hover:bg-primary-hover"
+              >
+                Tambah
+              </button>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Cari bahan..."
-              className="h-10 min-w-0 rounded-lg border border-app-border bg-app-card px-4 text-sm text-default outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary-light sm:w-60"
-            />
-
-            <button
-              type="button"
-              onClick={openAddForm}
-              className="h-10 rounded-lg bg-primary px-5 text-sm font-medium text-white transition hover:bg-primary-hover"
-            >
-              + Tambah
-            </button>
-
-            <button
-              type="button"
-              onClick={openDeletedPage}
-              className="h-10 rounded-lg border border-primary bg-primary-light px-4 text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
-            >
-              List Bahan Terhapus
-            </button>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={openDeletedPage}
+                className="h-10 rounded-lg border border-primary bg-primary-light px-4 text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
+              >
+                List Bahan Terhapus
+              </button>
+            </>
+          }
+        />
 
         {loading && (
           <p className="mb-3 text-xs text-default">Memperbarui data...</p>
@@ -812,7 +816,7 @@ const handleImageChange = (event) => {
                     colSpan="8"
                     className="px-4 py-12 text-center text-default"
                   >
-                    {search
+                    {appliedSearch
                       ? "Bahan baku tidak ditemukan."
                       : "Belum ada data bahan baku."}
                   </td>
@@ -824,7 +828,11 @@ const handleImageChange = (event) => {
                     className="border-b border-app-border text-default transition hover:bg-primary-light/30"
                   >
                     <td className="whitespace-nowrap px-3 py-3 text-center">
-                      {(safeCurrentPage - 1) * rowsPerPage + index + 1}
+                      {rowsPerPage === "all"
+                        ? index + 1
+                        : (safeCurrentPage - 1) * Number(rowsPerPage) +
+                          index +
+                          1}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-center">
                       {material.code}
@@ -877,60 +885,18 @@ const handleImageChange = (event) => {
           </table>
         </div>
 
-        <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <p className="text-xs text-default">
-            Menampilkan{" "}
-            {filteredMaterials.length === 0
-              ? 0
-              : (safeCurrentPage - 1) * rowsPerPage + 1}
-            {" - "}
-            {Math.min(safeCurrentPage * rowsPerPage, filteredMaterials.length)}
-            {" dari "}
-            {filteredMaterials.length} bahan
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={rowsPerPage}
-              onChange={(event) => {
-                setRowsPerPage(Number(event.target.value));
-                setCurrentPage(1);
-              }}
-              className="h-9 rounded-md border border-app-border bg-app-card px-2 text-xs text-default outline-none focus:border-primary"
-              aria-label="Jumlah baris"
-            >
-              {[5, 10, 25].map((number) => (
-                <option key={number} value={number}>
-                  {number}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === 1}
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              className="h-9 rounded-md border border-app-border px-3 text-sm text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            >
-              ‹
-            </button>
-
-            <span className="px-2 text-xs text-default">
-              Halaman {safeCurrentPage} dari {totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === totalPages}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-              className="h-9 rounded-md border border-app-border px-3 text-sm text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            >
-              ›
-            </button>
-          </div>
-        </div>
+        <TablePagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          rowsPerPage={rowsPerPage}
+          totalItems={filteredMaterials.length}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={(value) => {
+            setRowsPerPage(value === "all" ? "all" : Number(value));
+            setCurrentPage(1);
+          }}
+          itemLabel="bahan"
+        />
       </section>
 
       <ActionModal

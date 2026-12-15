@@ -28,7 +28,7 @@ const stockInModel = {
           OR m.name LIKE ?
           OR m.material_code LIKE ?
         )
-      ORDER BY st.transaction_date DESC, st.id DESC
+      ORDER BY st.id DESC
     `;
 
     const [rows] = await db.execute(sql, [keyword, keyword, keyword, keyword]);

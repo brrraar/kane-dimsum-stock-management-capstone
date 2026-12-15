@@ -1,0 +1,44 @@
+import json
+import os
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+from chatbot import jawab
+
+load_dotenv()
+app = FastAPI(title="Kane Dimsum AI Service")
+
+
+def cek_kunci(x_api_key: str = Header(default="")):
+    if x_api_key != os.environ.get("AI_API_KEY", ""):
+        raise HTTPException(401, "Kunci API salah")
+
+
+class Pertanyaan(BaseModel):
+    pertanyaan: str = Field(min_length=1, max_length=500)
+    stok: list[dict] = []
+    batches: list[dict] = []
+    riwayat: list[dict] = []
+    model: str = "gemini-3.8-flash"
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/forecast", dependencies=[Depends(cek_kunci)])
+def forecast():
+    with open("data/forecast.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.post("/chat", dependencies=[Depends(cek_kunci)])
+def chat(p: Pertanyaan):
+    if p.model not in ("gemini-3.8-flash", "gpt-6-luna"):
+        raise HTTPException(400, "Model tidak dikenal")
+    try:
+        return jawab(p.pertanyaan, p.stok, p.model, p.riwayat, p.batches)
+    except Exception as e:
+        print("Chat gagal:", e)
+        raise HTTPException(503, "Layanan AI sedang tidak bisa diakses")

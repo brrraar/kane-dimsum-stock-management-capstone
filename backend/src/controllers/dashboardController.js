@@ -14,7 +14,11 @@ const parseKey = (value) => {
 
   if (!match) return null;
 
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  );
 
   return toKey(date) === value ? date : null;
 };
@@ -118,7 +122,9 @@ const dashboardController = {
       const resolved = resolvePeriod(req.query);
 
       if (resolved.error) {
-        return res.status(400).json({ success: false, message: resolved.error });
+        return res
+          .status(400)
+          .json({ success: false, message: resolved.error });
       }
 
       const { period, start, end } = resolved;
@@ -145,7 +151,9 @@ const dashboardController = {
           ? "week"
           : "day";
 
-      const category = String(req.query.category || "").trim().slice(0, 100);
+      const category = String(req.query.category || "")
+        .trim()
+        .slice(0, 100);
 
       const materialId = Number.parseInt(req.query.materialId, 10);
       const safeMaterialId =

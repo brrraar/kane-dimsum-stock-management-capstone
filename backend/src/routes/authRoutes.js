@@ -2,6 +2,8 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import authController from "../controllers/authController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import validate from "../middleware/validate.js";
+import { loginSchema } from "../validations/authValidation.js";
 
 const router = express.Router();
 
@@ -16,7 +18,7 @@ const loginLimiter = rateLimit({
   },
 });
 
-router.post("/login", loginLimiter, authController.login);
+router.post("/login", loginLimiter, validate(loginSchema), authController.login);
 router.get("/me", authMiddleware, authController.me);
 router.post("/logout", authController.logout);
 

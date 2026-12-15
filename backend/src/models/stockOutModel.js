@@ -106,21 +106,21 @@ const stockOutModel = {
   async findAvailableBatches(materialId, date) {
     const [rows] = await db.execute(
       `SELECT
-        id AS batch_id,
-        material_id,
-        batch_code,
-        batch_date,
-        expiry_date,
-        remaining_quantity
-      FROM stock_batches
-      WHERE material_id = ?
-        AND remaining_quantity > 0
-        AND batch_date <= ?
-        AND (
-          expiry_date IS NULL
-          OR expiry_date >= ?
-        )
-      ORDER BY batch_date ASC, id ASC`,
+      id AS batch_id,
+      material_id,
+      batch_code,
+      DATE_FORMAT(batch_date, '%Y-%m-%d') AS batch_date,
+      DATE_FORMAT(expiry_date, '%Y-%m-%d') AS expiry_date,
+      remaining_quantity
+    FROM stock_batches
+    WHERE material_id = ?
+      AND remaining_quantity > 0
+      AND batch_date <= ?
+      AND (
+        expiry_date IS NULL
+        OR expiry_date >= ?
+      )
+    ORDER BY batch_date ASC, id ASC`,
       [materialId, date, date],
     );
 
@@ -257,12 +257,12 @@ const stockOutModel = {
 
       const [batchRows] = await connection.execute(
         `SELECT
-          id,
-          batch_code,
-          batch_date,
-          expiry_date,
-          remaining_quantity
-        FROM stock_batches
+            id,
+            batch_code,
+            DATE_FORMAT(batch_date, '%Y-%m-%d') AS batch_date,
+            DATE_FORMAT(expiry_date, '%Y-%m-%d') AS expiry_date,
+            remaining_quantity
+          FROM stock_batches
         WHERE material_id = ?
           AND remaining_quantity > 0
           AND batch_date <= ?

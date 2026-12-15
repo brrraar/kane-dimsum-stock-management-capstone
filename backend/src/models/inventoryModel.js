@@ -1,5 +1,6 @@
 import db from "../config/database.js";
 
+
 const getBatchesByMaterialIds = async (materialIds) => {
   if (materialIds.length === 0) return {};
 
@@ -10,8 +11,8 @@ const getBatchesByMaterialIds = async (materialIds) => {
       id,
       material_id,
       batch_code,
-      batch_date,
-      expiry_date,
+      DATE_FORMAT(batch_date, '%Y-%m-%d') AS batch_date,
+      DATE_FORMAT(expiry_date, '%Y-%m-%d') AS expiry_date,
       initial_quantity,
       remaining_quantity,
       CASE
@@ -45,6 +46,7 @@ const getBatchesByMaterialIds = async (materialIds) => {
     return result;
   }, {});
 };
+
 
 const inventoryModel = {
   async findAll(search = "") {

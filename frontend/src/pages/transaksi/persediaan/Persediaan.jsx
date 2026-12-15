@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  FiSearch,
   FiAlertCircle,
   FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiChevronsRight,
   FiPackage,
-  FiRefreshCw,
   FiCheckCircle,
 } from "react-icons/fi";
 import api from "../../../services/api";
+import TableSearch from "../../../components/common/TableSearch";
+import TablePagination from "../../../components/common/TablePagination";
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_URL || "http://localhost:3000/api"
@@ -121,7 +118,7 @@ function BatchExpiryWarning({ batches = [], unit }) {
 
 function InventoryDetail({ material, onBack }) {
   return (
-    <section className="mx-auto max-w-[850px] overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+    <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
       <div className="flex h-14 items-center gap-3 bg-primary px-5 text-white">
         <button
           type="button"
@@ -250,19 +247,20 @@ function InventoryDetail({ material, onBack }) {
 function Persediaan() {
   const [inventory, setInventory] = useState([]);
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchInventory = async () => {
+  const fetchInventory = async (keyword = appliedSearch) => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/inventory", {
-        params: { search },
+        params: { search: keyword },
       });
 
       const data = response.data.data || [];
@@ -293,8 +291,26 @@ function Persediaan() {
   };
 
   useEffect(() => {
-    fetchInventory();
-  }, [search]);
+    fetchInventory(appliedSearch);
+    // Fetch hanya ketika kata kunci yang diterapkan berubah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedSearch]);
+
+  const handleSearch = () => {
+    setCurrentPage(1);
+    setAppliedSearch(search.trim());
+  };
+
+  const handleReset = () => {
+    setSearch("");
+    setCurrentPage(1);
+
+    if (appliedSearch !== "") {
+      setAppliedSearch("");
+    } else {
+      fetchInventory("");
+    }
+  };
 
   const handleSelectMaterial = async (material) => {
     try {
@@ -328,9 +344,11 @@ function Persediaan() {
     Math.ceil(filteredInventory.length / rowsPerPage),
   );
 
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
   const displayedInventory = filteredInventory.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage,
+    (safeCurrentPage - 1) * rowsPerPage,
+    safeCurrentPage * rowsPerPage,
   );
 
   useEffect(() => {
@@ -350,41 +368,15 @@ function Persediaan() {
 
   return (
     <section className="rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:max-w-[420px]">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-default" />
-
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Tulis Bahan..."
-            className="h-10 w-full rounded-lg border border-app-border bg-app-card pl-10 pr-4 text-sm text-default outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary-light"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={fetchInventory}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-sm font-medium text-white transition hover:bg-primary-hover"
-        >
-          <FiSearch size={16} />
-          Cari
-        </button>
-
-        <button
-          type="button"
-          onClick={fetchInventory}
-          disabled={loading}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-app-border px-4 text-sm text-default transition hover:bg-app-bg disabled:opacity-50"
-        >
-          <FiRefreshCw className={loading ? "animate-spin" : ""} size={15} />
-          Refresh
-        </button>
-      </div>
+      <TableSearch
+        value={search}
+        onChange={setSearch}
+        onSearch={handleSearch}
+        onReset={handleReset}
+        placeholder="Tulis bahan..."
+        loading={loading}
+        canReset={Boolean(search || appliedSearch)}
+      />
 
       {error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -442,7 +434,7 @@ function Persediaan() {
                   className="border-b border-app-border text-default transition hover:bg-primary-light/30"
                 >
                   <td className="whitespace-nowrap px-3 py-3 text-center">
-                    {(currentPage - 1) * rowsPerPage + index + 1}
+                    {(safeCurrentPage - 1) * rowsPerPage + index + 1}
                   </td>
 
                   <td className="px-3 py-3">
@@ -499,78 +491,15 @@ function Persediaan() {
         </table>
       </div>
 
-      <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
-        <p className="text-xs text-default">
-          Menampilkan{" "}
-          {filteredInventory.length === 0
-            ? 0
-            : (currentPage - 1) * rowsPerPage + 1}
-          {" - "}
-          {Math.min(currentPage * rowsPerPage, filteredInventory.length)}
-          {" dari "}
-          {filteredInventory.length} data
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={rowsPerPage}
-            onChange={(event) => {
-              setRowsPerPage(Number(event.target.value));
-              setCurrentPage(1);
-            }}
-            className="h-9 rounded-md border border-app-border bg-app-card px-2 text-xs text-default outline-none focus:border-primary"
-            aria-label="Jumlah baris"
-          >
-            <option value={5}>5</option>
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-          </select>
-
-          <button
-            type="button"
-            onClick={() => setCurrentPage(1)}
-            disabled={currentPage === 1}
-            className="rounded-md border border-app-border p-2 text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            aria-label="Halaman pertama"
-          >
-            <FiChevronsLeft size={15} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCurrentPage((page) => page - 1)}
-            disabled={currentPage === 1}
-            className="rounded-md border border-app-border p-2 text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            aria-label="Halaman sebelumnya"
-          >
-            <FiChevronLeft size={15} />
-          </button>
-
-          <span className="px-2 text-xs text-default">
-            {currentPage} dari {totalPages}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setCurrentPage((page) => page + 1)}
-            disabled={currentPage === totalPages}
-            className="rounded-md border border-app-border p-2 text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            aria-label="Halaman berikutnya"
-          >
-            <FiChevronRight size={15} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCurrentPage(totalPages)}
-            disabled={currentPage === totalPages}
-            className="rounded-md border border-app-border p-2 text-default transition hover:bg-primary-light hover:text-primary disabled:opacity-40"
-            aria-label="Halaman terakhir"
-          >
-            <FiChevronsRight size={15} />
-          </button>
-        </div>
-      </div>
+      <TablePagination
+        currentPage={safeCurrentPage}
+        totalPages={totalPages}
+        rowsPerPage={rowsPerPage}
+        totalItems={filteredInventory.length}
+        onPageChange={setCurrentPage}
+        onRowsPerPageChange={setRowsPerPage}
+        itemLabel="data"
+      />
     </section>
   );
 }

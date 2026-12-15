@@ -19,6 +19,7 @@ import reportRoutes from "./routes/reportRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import forecastRoutes from "./routes/forecastRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
 
 dotenv.config();
 
@@ -67,6 +68,7 @@ app.use("/api/stock-history", authMiddleware, stockHistoryRoutes);
 app.use("/api/reports", authMiddleware, reportRoutes);
 app.use("/api/dashboard", authMiddleware, dashboardRoutes);
 app.use("/api/forecast", authMiddleware, forecastRoutes);
+app.use("/api/chat", authMiddleware, chatRoutes);
 app.use("/api/notifications", authMiddleware, notificationRoutes);
 
 app.use((error, req, res, next) => {

@@ -1,4 +1,3 @@
-
 import pool from "../config/database.js";
 
 const STOCK_OPNAME_LOCK = "kane_dimsum_stock_opname_code";
@@ -18,13 +17,7 @@ const StockOpname = {
       )`,
     ];
 
-    const params = [
-      keyword,
-      keyword,
-      keyword,
-      keyword,
-      keyword,
-    ];
+    const params = [keyword, keyword, keyword, keyword, keyword];
 
     if (dateFrom) {
       conditions.push("so.opname_date >= ?");
@@ -85,16 +78,16 @@ const StockOpname = {
         sod.unit,
         sb.id AS batch_id,
         sb.batch_code,
-        sb.batch_date,
-        sb.expiry_date,
+        DATE_FORMAT(sb.batch_date, '%Y-%m-%d') AS batch_date,
+        DATE_FORMAT(sb.expiry_date, '%Y-%m-%d') AS expiry_date,
         sb.remaining_quantity
       FROM stock_opname_details sod
       INNER JOIN materials m ON m.id = sod.material_id
       INNER JOIN stock_batches sb ON sb.material_id = sod.material_id
       WHERE sod.opname_id = ?
-        AND sb.remaining_quantity > 0
         AND sb.batch_date <= ?
         AND (sb.expiry_date IS NULL OR sb.expiry_date >= ?)
+        AND sb.remaining_quantity > 0
       ORDER BY sod.material_id, sb.batch_date ASC, sb.id ASC`,
       [opnameId, opname.opname_date, opname.opname_date],
     );
@@ -162,47 +155,99 @@ const StockOpname = {
 
       const [[opname]] = await connection.query(
         `SELECT
-          so.id,
-          so.opname_code,
-          DATE_FORMAT(so.opname_date, '%Y-%m-%d') AS opname_date,
-          so.notes,
-          so.status,
-          so.user_id,
-          so.officer_name,
-          so.adjustment_transaction_id,
-          so.confirmed_at,
-          so.created_at,
-          u.name AS user_name
-        FROM stock_opnames so
-        LEFT JOIN users u ON u.id = so.user_id
-        WHERE so.id = ?
-        LIMIT 1`,
+        so.id,
+        so.opname_code,
+        DATE_FORMAT(so.opname_date, '%Y-%m-%d') AS opname_date,
+        so.notes,
+        so.status,
+        so.user_id,
+        so.officer_name,
+        so.adjustment_transaction_id,
+        so.confirmed_at,
+        so.created_at,
+        u.name AS user_name
+      FROM stock_opnames so
+      LEFT JOIN users u ON u.id = so.user_id
+      WHERE so.id = ?
+      LIMIT 1`,
         [id],
       );
 
+      if (!opname) {
+        throw new Error("Data stok opname tidak ditemukan.");
+      }
+
       const [items] = await connection.query(
         `SELECT
-          sod.id,
-          sod.material_id,
-          m.material_code,
-          m.name AS material_name,
-          sod.system_quantity,
-          sod.physical_quantity,
-          sod.difference_quantity,
-          sod.unit,
-          sod.notes
-        FROM stock_opname_details sod
-        INNER JOIN materials m ON m.id = sod.material_id
-        WHERE sod.opname_id = ?
-        ORDER BY m.material_code ASC`,
+        sod.id,
+        sod.material_id,
+        m.material_code,
+        m.name AS material_name,
+        sod.system_quantity,
+        sod.physical_quantity,
+        sod.difference_quantity,
+        sod.unit,
+        sod.notes
+      FROM stock_opname_details sod
+      INNER JOIN materials m ON m.id = sod.material_id
+      WHERE sod.opname_id = ?
+      ORDER BY m.material_code ASC`,
         [id],
       );
+
+      // Ambil riwayat batch yang digunakan untuk penyesuaian opname.
+      let batchRows = [];
+
+      if (opname.adjustment_transaction_id) {
+        [batchRows] = await connection.query(
+          `SELECT
+          std.material_id,
+          std.batch_id,
+          sb.batch_code,
+          DATE_FORMAT(sb.batch_date, '%Y-%m-%d') AS batch_date,
+          DATE_FORMAT(sb.expiry_date, '%Y-%m-%d') AS expiry_date,
+          std.quantity AS adjustment_quantity,
+          std.unit,
+          std.notes AS adjustment_notes
+        FROM stock_transaction_details std
+        INNER JOIN stock_batches sb ON sb.id = std.batch_id
+        WHERE std.transaction_id = ?
+        ORDER BY std.material_id ASC, sb.batch_date ASC, sb.id ASC`,
+          [opname.adjustment_transaction_id],
+        );
+      }
+
+      // Kelompokkan batch berdasarkan bahan baku.
+      const batchesByMaterial = new Map();
+
+      for (const batch of batchRows) {
+        const materialId = Number(batch.material_id);
+
+        if (!batchesByMaterial.has(materialId)) {
+          batchesByMaterial.set(materialId, []);
+        }
+
+        batchesByMaterial.get(materialId).push({
+          batch_id: Number(batch.batch_id),
+          batch_code: batch.batch_code,
+          batch_date: batch.batch_date,
+          expiry_date: batch.expiry_date,
+          adjustment_quantity: Number(batch.adjustment_quantity),
+          unit: batch.unit,
+          adjustment_notes: batch.adjustment_notes,
+        });
+      }
+
+      const resultItems = items.map((item) => ({
+        ...item,
+        batches: batchesByMaterial.get(Number(item.material_id)) || [],
+      }));
 
       await connection.commit();
 
       return {
         ...opname,
-        items,
+        items: resultItems,
       };
     } catch (error) {
       await connection.rollback();
@@ -269,8 +314,7 @@ const StockOpname = {
         WHERE opname_code LIKE 'OPN%'`,
       );
 
-      const opnameCode =
-        `OPN${String(codeResult.next_number).padStart(3, "0")}`;
+      const opnameCode = `OPN${String(codeResult.next_number).padStart(3, "0")}`;
 
       const [opnameResult] = await connection.query(
         `INSERT INTO stock_opnames
@@ -364,13 +408,10 @@ const StockOpname = {
           physicalQuantity < 0 ||
           !/^\d+(\.\d{1,3})?$/.test(String(item.physicalQuantity))
         ) {
-          throw new Error(
-            "Stok fisik tidak valid. Maksimal 3 angka desimal.",
-          );
+          throw new Error("Stok fisik tidak valid. Maksimal 3 angka desimal.");
         }
 
-        const difference =
-          physicalQuantity - Number(material.system_quantity);
+        const difference = physicalQuantity - Number(material.system_quantity);
 
         await connection.query(
           `UPDATE stock_opname_details
@@ -444,36 +485,36 @@ const StockOpname = {
     }
   },
 
-  async confirm(id, userId, { employeeName, batchAllocations }) {
+  async confirm(id, userId, { employeeName, batchAllocations = [] }) {
     const connection = await pool.getConnection();
-  
+    let adjustmentLockAcquired = false;
+
     try {
       await connection.beginTransaction();
-  
+
       const [[opname]] = await connection.query(
         `SELECT
           id,
           opname_code,
           opname_date,
-          status,
-          user_id
+          status
         FROM stock_opnames
         WHERE id = ?
         LIMIT 1
         FOR UPDATE`,
         [id],
       );
-  
+
       if (!opname) {
         throw new Error("Data stok opname tidak ditemukan.");
       }
-  
+
       if (opname.status !== "DRAFT") {
         throw new Error("Stok opname sudah pernah dikonfirmasi.");
       }
 
       await this.syncDraft(connection, id);
-  
+
       const [items] = await connection.query(
         `SELECT
           sod.material_id,
@@ -489,43 +530,88 @@ const StockOpname = {
         FOR UPDATE`,
         [id],
       );
-  
+
       if (
         items.length === 0 ||
         items.some((item) => item.physical_quantity === null)
       ) {
         throw new Error("Semua stok fisik bahan baku wajib diisi.");
       }
-  
+
       const adjustmentItems = items.filter(
         (item) => Number(item.difference_quantity) !== 0,
       );
-  
+
+      const allocationMap = new Map();
+
+      for (const allocation of batchAllocations) {
+        const materialId = Number(allocation.materialId);
+
+        if (allocationMap.has(materialId)) {
+          throw new Error("Terdapat alokasi bahan baku yang duplikat.");
+        }
+
+        allocationMap.set(materialId, allocation);
+      }
+
+      // Setiap bahan yang memiliki selisih wajib memiliki alokasi.
+      for (const item of adjustmentItems) {
+        if (!allocationMap.has(Number(item.material_id))) {
+          throw new Error(
+            `Pilih batch untuk penyesuaian ${item.material_name}.`,
+          );
+        }
+      }
+
+      // Tolak alokasi untuk bahan yang tidak memiliki selisih.
+      const adjustmentMaterialIds = new Set(
+        adjustmentItems.map((item) => Number(item.material_id)),
+      );
+
+      for (const materialId of allocationMap.keys()) {
+        if (!adjustmentMaterialIds.has(materialId)) {
+          throw new Error("Terdapat alokasi untuk bahan tanpa selisih stok.");
+        }
+      }
+
       let adjustmentTransactionId = null;
       let adjustmentCode = null;
-  
+
       if (adjustmentItems.length > 0) {
         const [[lockResult]] = await connection.query(
           "SELECT GET_LOCK(?, 10) AS acquired",
           [ADJUSTMENT_LOCK],
         );
-  
-        if (lockResult.acquired !== 1) {
+
+        if (Number(lockResult.acquired) !== 1) {
           throw new Error("Gagal membuat kode penyesuaian stok.");
         }
-  
+
+        adjustmentLockAcquired = true;
+
         const [[codeResult]] = await connection.query(
-          `SELECT COALESCE(MAX(CAST(SUBSTRING(transaction_code, 4) AS UNSIGNED)), 0) + 1 AS next_number
+          `SELECT
+            COALESCE(
+              MAX(CAST(SUBSTRING(transaction_code, 4) AS UNSIGNED)),
+              0
+            ) + 1 AS next_number
           FROM stock_transactions
           WHERE transaction_code LIKE 'ADJ%'`,
         );
-  
+
         adjustmentCode = `ADJ${String(codeResult.next_number).padStart(3, "0")}`;
-  
+
         const [transactionResult] = await connection.query(
           `INSERT INTO stock_transactions
-            (transaction_code, transaction_type, transaction_date, transaction_time, notes, user_id)
-          VALUES (?, 'ADJUSTMENT', ?, CURRENT_TIME(), ?, ?)`,
+            (
+              transaction_code,
+              transaction_type,
+              transaction_date,
+              transaction_time,
+              notes,
+              user_id
+            )
+           VALUES (?, 'ADJUSTMENT', ?, CURRENT_TIME(), ?, ?)`,
           [
             adjustmentCode,
             opname.opname_date,
@@ -533,168 +619,189 @@ const StockOpname = {
             userId,
           ],
         );
-  
+
         adjustmentTransactionId = transactionResult.insertId;
       }
-  
+
       for (const item of adjustmentItems) {
         const difference = Number(item.difference_quantity);
-  
-        if (difference > 0) {
-          const [batchResult] = await connection.query(
-            `INSERT INTO stock_batches
-              (material_id, source_transaction_id, batch_date, expiry_date, initial_quantity, remaining_quantity)
-            VALUES (?, ?, ?, NULL, ?, ?)`,
-            [
-              item.material_id,
-              adjustmentTransactionId,
-              opname.opname_date,
-              difference.toFixed(3),
-              difference.toFixed(3),
-            ],
+        const isExcess = difference > 0;
+        const requiredMilli = Math.round(Math.abs(difference) * 1000);
+
+        const allocation = allocationMap.get(Number(item.material_id));
+
+        if (
+          !allocation ||
+          !Array.isArray(allocation.batches) ||
+          allocation.batches.length === 0
+        ) {
+          throw new Error(
+            `Pilih minimal satu batch untuk ${item.material_name}.`,
           );
-  
+        }
+
+        const selectedBatchIds = allocation.batches.map((batch) =>
+          Number(batch.batchId),
+        );
+
+        if (
+          selectedBatchIds.some(
+            (batchId) => !Number.isSafeInteger(batchId) || batchId <= 0,
+          ) ||
+          new Set(selectedBatchIds).size !== selectedBatchIds.length
+        ) {
+          throw new Error(`Pilihan batch ${item.material_name} tidak valid.`);
+        }
+
+        // Opsi A:
+        // Batch dengan remaining_quantity = 0 tidak boleh digunakan
+        // untuk penambahan maupun pengurangan stok opname.
+        const [selectedBatches] = await connection.query(
+          `SELECT
+            id,
+            remaining_quantity
+          FROM stock_batches
+          WHERE material_id = ?
+            AND id IN (?)
+            AND batch_date <= ?
+            AND (expiry_date IS NULL OR expiry_date >= ?)
+            AND remaining_quantity > 0
+          ORDER BY batch_date ASC, id ASC
+          FOR UPDATE`,
+          [
+            item.material_id,
+            selectedBatchIds,
+            opname.opname_date,
+            opname.opname_date,
+          ],
+        );
+
+        if (selectedBatches.length !== selectedBatchIds.length) {
+          throw new Error(
+            `Ada batch ${item.material_name} yang tidak tersedia, stoknya sudah habis, atau sudah kedaluwarsa. Pilih batch lain yang masih memiliki sisa stok.`,
+          );
+        }
+
+        let totalAllocationMilli = 0;
+
+        for (const selected of allocation.batches) {
+          const quantity = Number(selected.quantity);
+          const quantityMilli = Math.round(quantity * 1000);
+
+          if (
+            !Number.isFinite(quantity) ||
+            quantity <= 0 ||
+            !/^\d+(\.\d{1,3})?$/.test(String(selected.quantity))
+          ) {
+            throw new Error(
+              `Jumlah penyesuaian batch ${item.material_name} tidak valid.`,
+            );
+          }
+
+          const batch = selectedBatches.find(
+            (entry) => Number(entry.id) === Number(selected.batchId),
+          );
+
+          if (!batch) {
+            throw new Error(`Batch ${item.material_name} tidak ditemukan.`);
+          }
+
+          // Untuk stok kurang, jumlah pengurangan tidak boleh
+          // melebihi stok tersisa di batch.
+          // Untuk stok lebih, jumlah penambahan tidak dibatasi
+          // oleh jumlah sisa stok, tetapi batch wajib masih memiliki stok.
+          if (!isExcess && quantity > Number(batch.remaining_quantity)) {
+            throw new Error(
+              `Jumlah pengurangan melebihi stok batch ${item.material_name}.`,
+            );
+          }
+
+          totalAllocationMilli += quantityMilli;
+        }
+
+        if (totalAllocationMilli !== requiredMilli) {
+          throw new Error(
+            `Total alokasi batch ${item.material_name} harus sama dengan selisih stok (${Math.abs(difference).toFixed(3)} ${item.unit}).`,
+          );
+        }
+
+        for (const selected of allocation.batches) {
+          const quantity = Number(selected.quantity);
+          const quantitySql = quantity.toFixed(3);
+          const batchId = Number(selected.batchId);
+
+          let updateResult;
+
+          if (isExcess) {
+            // STOK LEBIH:
+            // Tambahkan ke batch yang dipilih dan masih memiliki stok.
+            // initial_quantity sengaja tidak diubah.
+            [updateResult] = await connection.query(
+              `UPDATE stock_batches
+               SET remaining_quantity = remaining_quantity + ?
+               WHERE id = ?
+                 AND material_id = ?
+                 AND remaining_quantity > 0`,
+              [quantitySql, batchId, item.material_id],
+            );
+          } else {
+            // STOK KURANG:
+            // Kurangi batch yang dipilih tanpa membuat stok negatif.
+            [updateResult] = await connection.query(
+              `UPDATE stock_batches
+               SET remaining_quantity = remaining_quantity - ?
+               WHERE id = ?
+                 AND material_id = ?
+                 AND remaining_quantity > 0
+                 AND remaining_quantity >= ?`,
+              [quantitySql, batchId, item.material_id, quantitySql],
+            );
+          }
+
+          if (updateResult.affectedRows !== 1) {
+            throw new Error(
+              `Gagal memperbarui stok batch ${item.material_name}.`,
+            );
+          }
+
           await connection.query(
             `INSERT INTO stock_transaction_details
-              (transaction_id, material_id, batch_id, quantity, unit, notes)
-            VALUES (?, ?, ?, ?, ?, ?)`,
+              (
+                transaction_id,
+                material_id,
+                batch_id,
+                quantity,
+                unit,
+                notes
+              )
+             VALUES (?, ?, ?, ?, ?, ?)`,
             [
               adjustmentTransactionId,
               item.material_id,
-              batchResult.insertId,
-              difference.toFixed(3),
+              batchId,
+              quantitySql,
               item.unit,
-              `Penyesuaian stok lebih dari opname ${opname.opname_code}`,
+              isExcess
+                ? `Penambahan stok hasil opname ${opname.opname_code}`
+                : `Pengurangan stok hasil opname ${opname.opname_code}`,
             ],
           );
-        } else {
-          const remainingRequired = Math.abs(difference);
-  
-          const allocation = batchAllocations.find(
-            (entry) => Number(entry.materialId) === Number(item.material_id),
-          );
-  
-          if (
-            !allocation ||
-            !Array.isArray(allocation.batches) ||
-            allocation.batches.length === 0
-          ) {
-            throw new Error(
-              `Pilih batch untuk penyesuaian ${item.material_name}.`,
-            );
-          }
-  
-          const selectedBatchIds = allocation.batches.map((batch) =>
-            Number(batch.batchId),
-          );
-  
-          if (
-            selectedBatchIds.some(
-              (batchId) => !Number.isSafeInteger(batchId) || batchId <= 0,
-            ) ||
-            new Set(selectedBatchIds).size !== selectedBatchIds.length
-          ) {
-            throw new Error(`Pilihan batch ${item.material_name} tidak valid.`);
-          }
-  
-          const [selectedBatches] = await connection.query(
-            `SELECT id, remaining_quantity
-     FROM stock_batches
-     WHERE material_id = ?
-       AND id IN (?)
-       AND remaining_quantity > 0
-       AND batch_date <= ?
-       AND (expiry_date IS NULL OR expiry_date >= ?)
-     ORDER BY batch_date ASC, id ASC
-     FOR UPDATE`,
-            [
-              item.material_id,
-              selectedBatchIds,
-              opname.opname_date,
-              opname.opname_date,
-            ],
-          );
-  
-          if (selectedBatches.length !== selectedBatchIds.length) {
-            throw new Error(
-              `Ada batch ${item.material_name} yang tidak tersedia atau sudah kedaluwarsa.`,
-            );
-          }
-  
-          let totalAllocation = 0;
-  
-          for (const selected of allocation.batches) {
-            const quantity = Number(selected.quantity);
-  
-            if (
-              !Number.isFinite(quantity) ||
-              quantity <= 0 ||
-              !/^\d+(\.\d{1,3})?$/.test(String(selected.quantity))
-            ) {
-              throw new Error(
-                `Jumlah pengurangan batch ${item.material_name} tidak valid.`,
-              );
-            }
-  
-            const batch = selectedBatches.find(
-              (entry) => Number(entry.id) === Number(selected.batchId),
-            );
-  
-            if (!batch || quantity > Number(batch.remaining_quantity)) {
-              throw new Error(
-                `Jumlah pengurangan melebihi stok batch ${item.material_name}.`,
-              );
-            }
-  
-            totalAllocation += quantity;
-          }
-  
-          if (Math.abs(totalAllocation - remainingRequired) > 0.0001) {
-            throw new Error(
-              `Total pengurangan batch ${item.material_name} harus sama dengan selisih stok.`,
-            );
-          }
-  
-          for (const selected of allocation.batches) {
-            const quantity = Number(selected.quantity);
-            const batchId = Number(selected.batchId);
-  
-            await connection.query(
-              `UPDATE stock_batches
-       SET remaining_quantity = remaining_quantity - ?
-       WHERE id = ? AND remaining_quantity >= ?`,
-              [quantity.toFixed(3), batchId, quantity.toFixed(3)],
-            );
-  
-            await connection.query(
-              `INSERT INTO stock_transaction_details
-       (transaction_id, material_id, batch_id, quantity, unit, notes)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-              [
-                adjustmentTransactionId,
-                item.material_id,
-                batchId,
-                quantity.toFixed(3),
-                item.unit,
-                `Penyesuaian stok kurang dari opname ${opname.opname_code}`,
-              ],
-            );
-          }
         }
       }
-  
-   await connection.query(
-     `UPDATE stock_opnames
-   SET status = 'CONFIRMED',
-       officer_name = ?,
-       adjustment_transaction_id = ?,
-       confirmed_at = CURRENT_TIMESTAMP
-   WHERE id = ?`,
-     [employeeName, adjustmentTransactionId, id],
-   );
-  
+
+      await connection.query(
+        `UPDATE stock_opnames
+         SET
+           status = 'CONFIRMED',
+           officer_name = ?,
+           adjustment_transaction_id = ?,
+           confirmed_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [employeeName, adjustmentTransactionId, id],
+      );
+
       await connection.commit();
-  
+
       return {
         id: Number(id),
         opname_code: opname.opname_code,
@@ -706,13 +813,15 @@ const StockOpname = {
       await connection.rollback();
       throw error;
     } finally {
-      await connection
-        .query("SELECT RELEASE_LOCK(?)", [ADJUSTMENT_LOCK])
-        .catch(() => {});
+      if (adjustmentLockAcquired) {
+        await connection
+          .query("SELECT RELEASE_LOCK(?)", [ADJUSTMENT_LOCK])
+          .catch(() => {});
+      }
+
       connection.release();
     }
   },
 };
 
 export default StockOpname;
-

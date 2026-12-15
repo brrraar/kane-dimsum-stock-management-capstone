@@ -1,6 +1,23 @@
 import forecastModel from "../models/forecastModel.js";
+import { panggilAI } from "../services/aiService.js";
 
 const forecastController = {
+  async getAI(req, res) {
+    try {
+      const data = await panggilAI("/forecast");
+      return res.status(200).json({
+        success: true,
+        message: "Data prediksi AI berhasil diambil.",
+        data,
+      });
+    } catch (error) {
+      console.error("Forecast AI Error:", error);
+      return res.status(502).json({
+        success: false,
+        message: "Layanan prediksi AI sedang tidak tersedia.",
+      });
+    }
+  },
   async getAll(req, res, next) {
     try {
       const { search = "" } = req.query;

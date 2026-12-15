@@ -190,7 +190,8 @@ export default function Dashboard() {
 
   const canFetch =
     !dateError &&
-    (filters.period !== "custom" || Boolean(filters.startDate && filters.endDate));
+    (filters.period !== "custom" ||
+      Boolean(filters.startDate && filters.endDate));
 
   const query = useMemo(
     () => ({
@@ -290,13 +291,6 @@ export default function Dashboard() {
       <div className="space-y-5 font-sans">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-heading">Dashboard</h1>
-
-            <p className="mt-1 text-sm text-default">
-              Ringkasan informasi persediaan bahan baku Kane Dimsum.
-            </p>
-          </div>
 
           <p className="text-xs text-default">
             {new Date().toLocaleDateString("id-ID", {

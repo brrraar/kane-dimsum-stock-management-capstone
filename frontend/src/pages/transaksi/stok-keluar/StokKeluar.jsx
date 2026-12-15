@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  FiSearch,
-  FiPlus,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiChevronsRight,
   FiArrowLeft,
   FiLayers,
   FiCheckCircle,
@@ -14,6 +8,8 @@ import {
 
 import api from "../../../services/api";
 import ActionModal from "../../../components/modals/ActionsModal";
+import TableSearch from "../../../components/common/TableSearch";
+import TablePagination from "../../../components/common/TablePagination";
 
 const units = ["kg", "gram", "liter", "ml", "pcs", "pack"];
 
@@ -55,6 +51,7 @@ function StokKeluar() {
   const [allocations, setAllocations] = useState({});
 
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
@@ -228,14 +225,28 @@ function StokKeluar() {
     outgoingQuantity,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(transactions.length / rowsPerPage));
+  const totalPages =
+    rowsPerPage === "all"
+      ? 1
+      : Math.max(1, Math.ceil(transactions.length / Number(rowsPerPage)));
 
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
-  const displayedTransactions = transactions.slice(
-    (safeCurrentPage - 1) * rowsPerPage,
-    safeCurrentPage * rowsPerPage,
-  );
+  const displayedTransactions = useMemo(() => {
+    if (rowsPerPage === "all") {
+      return transactions;
+    }
+
+    const start = (safeCurrentPage - 1) * Number(rowsPerPage);
+
+    return transactions.slice(start, start + Number(rowsPerPage));
+  }, [transactions, safeCurrentPage, rowsPerPage]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   useEffect(() => {
     if (!showForm || !form.materialId || !form.date) {
@@ -323,11 +334,31 @@ function StokKeluar() {
   };
 
   const handleSearch = async () => {
+    const keyword = search.trim();
     setLoading(true);
     setCurrentPage(1);
+    setAppliedSearch(keyword);
 
     try {
-      await loadTransactions(search);
+      await loadTransactions(keyword);
+    } catch (error) {
+      setModal({
+        type: "error",
+        message: error.message,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetSearch = async () => {
+    setSearch("");
+    setAppliedSearch("");
+    setCurrentPage(1);
+    setLoading(true);
+
+    try {
+      await loadTransactions("");
     } catch (error) {
       setModal({
         type: "error",
@@ -465,7 +496,7 @@ function StokKeluar() {
 
       try {
         await Promise.all([
-          loadTransactions(search),
+          loadTransactions(appliedSearch),
           loadMaterialsAndInventory(),
         ]);
       } catch (refreshError) {
@@ -957,43 +988,25 @@ function StokKeluar() {
   return (
     <>
       <div className="rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative w-full sm:w-[260px]">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-default" />
-
-              <input
-                type="text"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    handleSearch();
-                  }
-                }}
-                placeholder="Tulis Bahan..."
-                className="w-full rounded-lg border border-app-border bg-app-card py-2 pl-10 pr-3 text-sm text-default outline-none transition placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary-light"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSearch}
-              disabled={loading}
-              className="rounded-lg bg-primary px-7 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-60"
-            >
-              Cari
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleOpenForm}
-            className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
-          >
-            <FiPlus size={17} />
-            Tambah Stok Keluar
-          </button>
+        <div className="mb-5">
+          <TableSearch
+            value={search}
+            onChange={setSearch}
+            onSearch={handleSearch}
+            onReset={handleResetSearch}
+            placeholder="Tulis bahan..."
+            loading={loading}
+            canReset={Boolean(search || appliedSearch)}
+            actions={
+              <button
+                type="button"
+                onClick={handleOpenForm}
+                className="flex items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
+              >
+                Tambah Stok Keluar
+              </button>
+            }
+          />
         </div>
 
         <div className="w-full overflow-x-auto rounded-lg border border-app-border">
@@ -1034,7 +1047,11 @@ function StokKeluar() {
                     className="border-b border-app-border text-default transition hover:bg-primary-light/30"
                   >
                     <td className="px-3 py-4">
-                      {(safeCurrentPage - 1) * rowsPerPage + index + 1}
+                      {rowsPerPage === "all"
+                        ? index + 1
+                        : (safeCurrentPage - 1) * Number(rowsPerPage) +
+                          index +
+                          1}
                     </td>
 
                     <td className="px-3 py-4">{item.transaction_code}</td>
@@ -1072,83 +1089,18 @@ function StokKeluar() {
           </table>
         </div>
 
-        <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-2 text-sm text-default">
-            <span>Baris per halaman</span>
-
-            <select
-              value={rowsPerPage}
-              onChange={(event) => {
-                setRowsPerPage(Number(event.target.value));
-                setCurrentPage(1);
-              }}
-              className="rounded-md border border-app-border bg-app-card px-2 py-1.5 text-default outline-none focus:border-primary"
-            >
-              {[5, 10, 25, 50].map((number) => (
-                <option key={number} value={number}>
-                  {number}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-default">
-            <span className="mr-2">
-              {transactions.length === 0
-                ? "0 data"
-                : `${(safeCurrentPage - 1) * rowsPerPage + 1}–${Math.min(
-                    safeCurrentPage * rowsPerPage,
-                    transactions.length,
-                  )} dari ${transactions.length}`}
-            </span>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === 1}
-              onClick={() => setCurrentPage(1)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman pertama"
-            >
-              <FiChevronsLeft size={18} />
-            </button>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === 1}
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman sebelumnya"
-            >
-              <FiChevronLeft size={18} />
-            </button>
-
-            <span className="min-w-16 text-center">
-              {safeCurrentPage} / {totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === totalPages}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman berikutnya"
-            >
-              <FiChevronRight size={18} />
-            </button>
-
-            <button
-              type="button"
-              disabled={safeCurrentPage === totalPages}
-              onClick={() => setCurrentPage(totalPages)}
-              className="rounded p-1.5 transition hover:bg-primary-light hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Halaman terakhir"
-            >
-              <FiChevronsRight size={18} />
-            </button>
-          </div>
-        </div>
+        <TablePagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          rowsPerPage={rowsPerPage}
+          totalItems={transactions.length}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={(value) => {
+            setRowsPerPage(value === "all" ? "all" : Number(value));
+            setCurrentPage(1);
+          }}
+          itemLabel="data"
+        />
       </div>
 
       {modal && (

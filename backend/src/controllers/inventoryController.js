@@ -6,23 +6,42 @@ const getStatus = (stock, minimumStock) => {
   return "Tersedia";
 };
 
+
 const formatDate = (date) => {
   if (!date) return null;
 
-  const dateString =
-    date instanceof Date
-      ? date.toISOString().slice(0, 10)
-      : String(date).slice(0, 10);
+  let dateString;
 
-  const [year, month, day] = dateString.split("-").map(Number);
+  if (typeof date === "string") {
+    dateString = date.slice(0, 10);
+  } else if (date instanceof Date && !isNaN(date.getTime())) {
+    dateString = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+  } else {
+    return null;
+  }
 
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("id-ID", {
+  const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+  if (!match) return null;
+
+  const [, year, month, day] = match;
+
+  const dateObject = new Date(
+    Date.UTC(Number(year), Number(month) - 1, Number(day)),
+  );
+
+  return dateObject.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
 };
+
 
 const mapBatch = (batch) => {
   const expiryStatus = batch.expiry_status || "Tidak ditentukan";

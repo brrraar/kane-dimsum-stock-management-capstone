@@ -159,18 +159,7 @@ export default function LaporanStok() {
   return (
     <div className="space-y-5 font-sans">
       <section className="rounded-xl border border-app-border bg-app-card p-5 shadow-sm md:p-6">
-        <div>
-          <h1 className="text-xl font-bold text-heading">
-            Laporan Stok Bulanan
-          </h1>
-
-          <p className="mt-1 text-sm text-default">
-            Rekapitulasi pergerakan dan ketersediaan stok bahan baku setiap
-            bulan.
-          </p>
-        </div>
-
-        <div className="mt-5 flex flex-col gap-3 rounded-lg border border-app-border bg-app-bg p-3 md:flex-row md:items-end">
+        <div className="flex flex-col gap-3 rounded-lg border border-app-border bg-app-bg p-3 md:flex-row md:items-end">
           <label className="w-full md:max-w-[130px]">
             <span className="mb-1.5 block text-xs font-medium text-default">
               Bulan

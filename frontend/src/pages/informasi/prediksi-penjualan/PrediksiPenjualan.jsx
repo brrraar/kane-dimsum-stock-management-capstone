@@ -141,10 +141,6 @@ function CustomTooltip({ active, payload, label }) {
   );
 }
 
-/* ================================
-   PRODUCT FORECAST CHART
-================================ */
-
 function ProductForecastChart({ product }) {
   const actualData = product.data.filter((item) => item.Jenis === "Aktual");
 
@@ -413,6 +409,7 @@ export default function PrediksiPenjualan() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [aiForecast, setAiForecast] = useState(null);
 
   /* FETCH FORECAST DATA */
   const loadForecast = useCallback(async () => {
@@ -420,7 +417,13 @@ export default function PrediksiPenjualan() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/forecast");
+      const [response, aiRes] = await Promise.all([
+        api.get("/forecast"),
+        api.get("/forecast/ai").catch(() => null),
+      ]);
+      if (aiRes?.data?.data) {
+        setAiForecast(aiRes.data.data);
+      }
 
       const data = response.data?.data;
 
@@ -476,21 +479,10 @@ export default function PrediksiPenjualan() {
     ].sort();
   }, [products]);
 
-  /* ================================
-     RENDER
-  ================================ */
-
   return (
     <section className="w-full min-w-0 space-y-5 overflow-hidden rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-heading">Prediksi Penjualan</h1>
-
-          <p className="mt-1 text-sm text-default">
-            Analisis penjualan aktual dan estimasi penjualan produk Kane Dimsum.
-          </p>
-        </div>
 
         <button
           type="button"
@@ -583,6 +575,82 @@ export default function PrediksiPenjualan() {
       ) : (
         /* PRODUCT CHARTS */
         <div className="space-y-5">
+          {aiForecast && (
+            <div className="space-y-4 rounded-xl border border-app-border bg-app-bg p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-heading">
+                    Evaluasi Model AI: Prophet vs SARIMA vs Baseline
+                  </h2>
+                  <p className="text-xs text-default">
+                    Model terpilih: <span className="font-semibold text-primary">{aiForecast.model}</span> · Data sampai {aiForecast.data_sampai}
+                  </p>
+                </div>
+              </div>
+
+              {aiForecast.perbandingan && (
+                <div className="overflow-x-auto rounded-lg border border-app-border bg-app-card p-3">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-app-border text-default">
+                        <th className="py-2 pr-3">Model</th>
+                        <th className="py-2 pr-3 text-right">MAE Harian</th>
+                        <th className="py-2 pr-3 text-right">WAPE Harian</th>
+                        <th className="py-2 pr-3 text-right">MAE Mingguan</th>
+                        <th className="py-2 pr-3 text-right">RMSE Mingguan</th>
+                        <th className="py-2 text-right">WAPE Mingguan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {aiForecast.perbandingan.map((row) => {
+                        const isBest = row.model === aiForecast.model;
+                        return (
+                          <tr
+                            key={row.model}
+                            className={`border-b border-app-border/60 last:border-0 ${isBest ? "bg-primary-light/50 font-semibold text-heading" : ""}`}
+                          >
+                            <td className="py-2 pr-3">
+                              {row.model}
+                              {isBest && (
+                                <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-[10px] text-white">
+                                  Terpilih
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 pr-3 text-right">{row.MAE_harian}</td>
+                            <td className="py-2 pr-3 text-right">{row["WAPE_%_harian"]}%</td>
+                            <td className="py-2 pr-3 text-right">{row.MAE_mingguan}</td>
+                            <td className="py-2 pr-3 text-right">{row.RMSE_mingguan}</td>
+                            <td className="py-2 text-right">{row["WAPE_%_mingguan"]}%</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {aiForecast.prediksi && (
+                <div className="overflow-x-auto rounded-lg border border-app-border bg-app-card p-3">
+                  <h3 className="mb-2 text-xs font-semibold text-heading">
+                    Prediksi Penjualan Total 14 Hari ke Depan (pcs)
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
+                    {aiForecast.prediksi.map((p) => (
+                      <div
+                        key={p.tanggal}
+                        className="rounded-lg border border-app-border bg-app-bg p-2 text-center"
+                      >
+                        <p className="text-[10px] text-default">{p.tanggal}</p>
+                        <p className="mt-0.5 text-sm font-bold text-primary">{p.pcs} pcs</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {products.map((product) => (
             <ProductForecastChart key={product.name} product={product} />
           ))}
