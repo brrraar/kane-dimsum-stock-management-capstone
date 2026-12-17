@@ -18,12 +18,16 @@ const allocationSchema = Joi.object({
     .min(1)
     .unique((a, b) => Number(a.batchId) === Number(b.batchId))
     .required(),
-}).required();
+});
 
 export const stockOpnameCreateSchema = Joi.object({
   date: dateSchema.required(),
   notes: Joi.string().allow("", null).max(1000).optional(),
-  materialIds: Joi.array().items(positiveId).min(1).unique().required(),
+  materialIds: Joi.array()
+    .items(positiveId)
+    .min(1)
+    .unique()
+    .required(),
 }).required();
 
 export const stockOpnameIdSchema = Joi.object({
@@ -35,7 +39,10 @@ export const stockOpnameDetailsSchema = Joi.object({
     .items(
       Joi.object({
         materialId: positiveId.required(),
-        physicalQuantity: Joi.number().min(0).precision(3).required(),
+        physicalQuantity: Joi.number()
+          .min(0)
+          .precision(3)
+          .required(),
         notes: Joi.string().allow("", null).max(1000).optional(),
       }).required(),
     )
