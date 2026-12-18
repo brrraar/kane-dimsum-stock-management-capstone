@@ -1,7 +1,7 @@
 import { FiArrowLeft } from "react-icons/fi";
 
 const inputClass =
-  "w-full rounded-md border border-app-border bg-app-bg px-3 py-2.5 text-sm text-default outline-none";
+  "w-full min-w-0 rounded-md border border-app-border bg-app-bg px-3 py-2.5 text-sm text-default outline-none";
 
 export default function PenyesuaianRiwayat({ transaction, onBack }) {
   const details = [
@@ -13,7 +13,7 @@ export default function PenyesuaianRiwayat({ transaction, onBack }) {
     { label: "Nama Bahan Baku", value: transaction.materialName },
     {
       label: "Jumlah",
-      value: `${transaction.quantity} ${transaction.unit}`,
+      value: `${transaction.quantity ?? "-"} ${transaction.unit ?? ""}`.trim(),
     },
     { label: "Batch", value: transaction.batch || "-" },
     { label: "Supplier", value: transaction.supplier || "-" },
@@ -22,50 +22,57 @@ export default function PenyesuaianRiwayat({ transaction, onBack }) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-app-border bg-app-card font-sans shadow-sm">
-      <header className="flex items-center gap-3 bg-primary px-5 py-4 text-white">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Kembali"
-          className="rounded-lg p-1 transition hover:bg-white/15"
-        >
-          <FiArrowLeft size={21} />
-        </button>
-
-        <h1 className="text-lg font-semibold">Detail Riwayat Stok</h1>
-      </header>
-
-      <div className="p-5 md:px-10 md:py-8">
-        <div className="rounded-2xl border border-app-border p-5 shadow-sm md:px-7 md:py-6">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {details.map((item) => (
-              <label key={item.label} className="block">
-                <span className="mb-1 block text-sm font-medium text-heading">
-                  {item.label}
-                </span>
-
-                <input
-                  type="text"
-                  value={item.value ?? "-"}
-                  readOnly
-                  className={inputClass}
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex justify-end">
+    <main className="w-full min-w-0 space-y-4 font-sans">
+      <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+        {/* Header */}
+        <header className="flex items-center gap-3 bg-primary px-4 py-3 sm:px-5 sm:py-4">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-12 rounded-lg bg-primary px-8 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover"
+            aria-label="Kembali"
+            className="shrink-0 rounded-lg p-1 text-white transition hover:bg-white/15"
           >
-            Kembali
+            <FiArrowLeft size={20} />
           </button>
+
+          <h1 className="text-base font-semibold text-white sm:text-lg">
+            Detail Riwayat Stok
+          </h1>
+        </header>
+
+        {/* Detail transaksi */}
+        <div className="w-full min-w-0 p-3 sm:p-5 lg:p-6">
+          <div className="w-full min-w-0 rounded-xl border border-app-border p-3 shadow-sm sm:p-5 lg:p-6">
+            <div className="grid w-full min-w-0 grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:gap-x-8">
+              {details.map((item) => (
+                <label key={item.label} className="block min-w-0">
+                  <span className="mb-1.5 block text-xs font-medium text-heading sm:text-sm">
+                    {item.label}
+                  </span>
+
+                  <input
+                    type="text"
+                    value={item.value ?? "-"}
+                    readOnly
+                    className={inputClass}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Tombol kembali */}
+          <div className="mt-4 flex justify-end sm:mt-6">
+            <button
+              type="button"
+              onClick={onBack}
+              className="min-h-10 rounded-lg bg-primary px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-hover sm:min-h-11 sm:px-8 sm:text-sm"
+            >
+              Kembali
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

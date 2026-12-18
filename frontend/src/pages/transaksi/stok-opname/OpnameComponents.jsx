@@ -4,22 +4,26 @@ export function OpnamePage({
   title,
   onBack,
   children,
-  maxWidth = "max-w-4xl",
+  maxWidth = "max-w-none",
 }) {
   return (
-    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
-      <header className="flex items-center gap-3 bg-primary px-5 py-4 text-white">
+    <div className="w-full min-w-0 max-w-none overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+      <header className="flex w-full items-center gap-3 bg-primary px-4 py-4 text-white sm:px-5">
         <button
           type="button"
           onClick={onBack}
           aria-label="Kembali"
-          className="rounded-lg p-1 transition hover:bg-white/15"
+          className="shrink-0 rounded-lg p-1 transition hover:bg-white/15"
         >
           <FiArrowLeft size={21} />
         </button>
-        <h1 className="text-lg font-semibold">{title}</h1>
+
+        <h1 className="min-w-0 text-base font-semibold sm:text-lg">{title}</h1>
       </header>
-      <div className={`mx-auto w-full ${maxWidth} p-5 md:p-7`}>{children}</div>
+
+      <div className={`w-full min-w-0 ${maxWidth} p-3 sm:p-4 lg:p-6`}>
+        {children}
+      </div>
     </div>
   );
 }

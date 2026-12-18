@@ -5,118 +5,104 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_PATH = path.resolve(__dirname, "../data/forecasting_data.json");
+// Data prediksi bulanan di dalam backend
+const MONTHLY_DATA_PATH = path.resolve(
+  __dirname,
+  "../data/forecasting_data.json",
+);
 
-const loadForecastData = async () => {
-  let rawData;
+// Data prediksi harian di luar backend
+const DAILY_DATA_PATH = path.resolve(
+  __dirname,
+  "../../../ai-service/data/forecast.json",
+);
 
-  try {
-    rawData = await fs.readFile(DATA_PATH, "utf-8");
-  } catch (error) {
-    error.message = `File forecasting tidak ditemukan: ${DATA_PATH}`;
-    throw error;
-  }
-
-  const data = JSON.parse(rawData);
-
-  if (!Array.isArray(data)) {
-    throw new Error("Format data forecasting harus berupa array.");
-  }
-
-  return data.map((item) => {
-    if (
-      !item["Nama Barang"] ||
-      !item.Periode ||
-      !["Aktual", "Prediksi"].includes(item.Jenis) ||
-      !Number.isFinite(Number(item.Jumlah_Terjual))
-    ) {
-      throw new Error(
-        "Terdapat format baris data forecasting yang tidak valid.",
-      );
-    }
-
-    return {
-      year: Number(item.Tahun),
-      month: Number(item.Bulan),
-      productName: String(item["Nama Barang"]),
-      quantity: Number(item.Jumlah_Terjual),
-      type: item.Jenis,
-      period: String(item.Periode),
-    };
-  });
-};
-
-const groupByProduct = (records) => {
-  const grouped = new Map();
-
-  records.forEach((item) => {
-    if (!grouped.has(item.productName)) {
-      grouped.set(item.productName, []);
-    }
-
-    grouped.get(item.productName).push({
-      Tahun: item.year,
-      Bulan: item.month,
-      "Nama Barang": item.productName,
-      Jumlah_Terjual: item.quantity,
-      Jenis: item.type,
-      Periode: item.period,
-    });
-  });
-
-  return Array.from(grouped.entries())
-    .map(([name, data]) => ({
-      name,
-      data: data.sort((a, b) => a.Periode.localeCompare(b.Periode)),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, "id"));
-};
-
-const getUniquePeriods = (records, type) => {
-  return [
-    ...new Set(
-      records.filter((item) => item.type === type).map((item) => item.period),
-    ),
-  ].sort();
+const readJsonFile = async (filePath) => {
+  const content = await fs.readFile(filePath, "utf-8");
+  return JSON.parse(content);
 };
 
 const forecastModel = {
-  async getAll({ search = "" } = {}) {
-    const records = await loadForecastData();
+  async getAll() {
+    // Baca data bulanan dan harian
+    const monthlyData = await readJsonFile(MONTHLY_DATA_PATH);
+    const dailyData = await readJsonFile(DAILY_DATA_PATH);
 
-    const filteredRecords = search
-      ? records.filter((item) =>
-          item.productName.toLowerCase().includes(search.toLowerCase()),
-        )
-      : records;
+    if (!Array.isArray(monthlyData)) {
+      throw new Error("Format data prediksi bulanan harus berupa array.");
+    }
 
-    const products = groupByProduct(filteredRecords);
+    // Kelompokkan data berdasarkan nama produk
+    const groupedProducts = {};
 
-    const actualPeriods = getUniquePeriods(filteredRecords, "Aktual");
+    monthlyData.forEach((item) => {
+      const productName = item["Nama Barang"];
 
-    const forecastPeriods = getUniquePeriods(filteredRecords, "Prediksi");
+      if (!productName) return;
+
+      if (!groupedProducts[productName]) {
+        groupedProducts[productName] = {
+          name: productName,
+          data: [],
+          actual: 0,
+          prediction: 0,
+        };
+      }
+
+      const record = {
+        year: Number(item.Tahun),
+        month: Number(item.Bulan),
+        quantity: Number(item.Jumlah_Terjual) || 0,
+        type: item.Jenis,
+        period: item.Periode,
+      };
+
+      groupedProducts[productName].data.push(record);
+
+      if (item.Jenis === "Aktual") {
+        groupedProducts[productName].actual += record.quantity;
+      } else if (item.Jenis === "Prediksi") {
+        groupedProducts[productName].prediction += record.quantity;
+      }
+    });
+
+    const products = Object.values(groupedProducts).map((product) => ({
+      ...product,
+      data: product.data.sort((a, b) => a.year - b.year || a.month - b.month),
+    }));
+
+    const summary = {
+      totalProducts: products.length,
+      totalActual: products.reduce(
+        (total, product) => total + product.actual,
+        0,
+      ),
+      totalPrediction: products.reduce(
+        (total, product) => total + product.prediction,
+        0,
+      ),
+    };
+
+    // Validasi data prediksi harian
+    if (!Array.isArray(dailyData.prediksi)) {
+      throw new Error("Format data prediksi harian tidak valid.");
+    }
 
     return {
-      summary: {
-        totalProducts: products.length,
-        actualMonths: actualPeriods.length,
-        forecastMonths: forecastPeriods.length,
-        lastActualPeriod: actualPeriods[actualPeriods.length - 1] || null,
-        forecastStart: forecastPeriods[0] || null,
-        forecastEnd: forecastPeriods[forecastPeriods.length - 1] || null,
-      },
       products,
+      summary,
+      daily: {
+        model: dailyData.model,
+        sarimaOrder: dailyData.sarima_order,
+        dataSampai: dailyData.data_sampai,
+        metrics: dailyData.metrik,
+        comparison: dailyData.perbandingan,
+        predictions: dailyData.prediksi.map((item) => ({
+          date: item.tanggal,
+          quantity: Number(item.pcs) || 0,
+        })),
+      },
     };
-  },
-
-  async getByProduct(productName) {
-    const records = await loadForecastData();
-
-    const product = groupByProduct(records).find(
-      (item) => item.name.toLowerCase() === productName.toLowerCase(),
-    );
-
-    return product || null;
   },
 };
 

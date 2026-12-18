@@ -1,10 +1,9 @@
-import express from "express";
+import { Router } from "express";
 import forecastController from "../controllers/forecastController.js";
 
-const router = express.Router();
+const router = Router();
 
+// GET /api/forecast
 router.get("/", forecastController.getAll);
-router.get("/ai", forecastController.getAI);
-router.get("/:productName", forecastController.getByProduct);
 
 export default router;

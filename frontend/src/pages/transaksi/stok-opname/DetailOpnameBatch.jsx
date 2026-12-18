@@ -31,7 +31,7 @@ export default function DetailOpnameBatch({ items = [], status }) {
   });
 
   return (
-    <div className="mt-8">
+    <div className="mt-8 w-full min-w-0">
       {/* Judul */}
       <div className="mb-4">
         <h2 className="flex items-center gap-2 text-base font-bold text-heading">
@@ -58,7 +58,7 @@ export default function DetailOpnameBatch({ items = [], status }) {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="w-full min-w-0 space-y-4">
           {adjustmentItems.map((item, index) => {
             const batches = item.batches || [];
 

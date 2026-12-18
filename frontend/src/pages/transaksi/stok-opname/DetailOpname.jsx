@@ -55,9 +55,9 @@ export default function DetailOpname({ data, onBack }) {
         : "border-green-200 bg-green-50 text-green-700";
 
   return (
-    <OpnamePage title="Detail Stok Opname" onBack={onBack} maxWidth="max-w-6xl">
-      <div className="overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
-        <div className="p-4 md:p-7">
+    <OpnamePage title="Detail Stok Opname" onBack={onBack} maxWidth="max-w-none">
+      <div className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+        <div className="w-full min-w-0 p-3 sm:p-4 lg:p-6">
           {/* Identitas Opname */}
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>

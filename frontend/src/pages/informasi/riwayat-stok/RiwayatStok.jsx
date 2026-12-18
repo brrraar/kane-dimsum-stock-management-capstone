@@ -1,6 +1,6 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { FiEye } from "react-icons/fi";
+
 import api from "../../../services/api";
 import TableSearch from "../../../components/common/TableSearch";
 import TablePagination from "../../../components/common/TablePagination";
@@ -74,6 +74,7 @@ export default function RiwayatStok() {
       setError(
         err.response?.data?.message || "Gagal mengambil data riwayat stok.",
       );
+
       setHistory([]);
     } finally {
       setLoading(false);
@@ -95,6 +96,7 @@ export default function RiwayatStok() {
     if (rowsPerPage === "all") return history;
 
     const start = (safeCurrentPage - 1) * rowsPerPage;
+
     return history.slice(start, start + rowsPerPage);
   }, [history, safeCurrentPage, rowsPerPage]);
 
@@ -122,39 +124,46 @@ export default function RiwayatStok() {
     setCurrentPage(1);
   }, [search, type, startDate, endDate, rowsPerPage]);
 
+  // Tampilan detail transaksi
   if (selectedTransaction) {
     return (
-      <PenyesuaianRiwayat
-        transaction={selectedTransaction}
-        onBack={() => setSelectedTransaction(null)}
-      />
+      <div className="w-full min-w-0">
+        <PenyesuaianRiwayat
+          transaction={selectedTransaction}
+          onBack={() => setSelectedTransaction(null)}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4 font-sans">
-      <section className="rounded-xl border border-app-border bg-app-card p-4 shadow-sm">
-        <TableSearch
-          value={searchInput}
-          onChange={setSearchInput}
-          onSearch={handleSearch}
-          onReset={handleReset}
-          placeholder="Cari ID atau nama bahan..."
-          loading={loading}
-          canReset={Boolean(
-            searchInput || search || type || startDate || endDate,
-          )}
-        />
+    <main className="w-full min-w-0 space-y-4 font-sans">
+      {/* Filter dan pencarian */}
+      <section className="w-full min-w-0 rounded-xl border border-app-border bg-app-card p-3 shadow-sm sm:p-4 lg:p-5">
+        <div className="mb-4 w-full min-w-0">
+          <TableSearch
+            value={searchInput}
+            onChange={setSearchInput}
+            onSearch={handleSearch}
+            onReset={handleReset}
+            placeholder="Cari ID atau nama bahan..."
+            loading={loading}
+            canReset={Boolean(
+              searchInput || search || type || startDate || endDate,
+            )}
+          />
+        </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="space-y-1">
+        <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <label className="block min-w-0 space-y-1">
             <span className="text-xs font-medium text-default">
               Jenis Transaksi
             </span>
+
             <select
               value={type}
               onChange={(event) => setType(event.target.value)}
-              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+              className="w-full min-w-0 rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none transition focus:border-primary"
             >
               <option value="">Semua Transaksi</option>
               <option value="STOCK_IN">Stok Masuk</option>
@@ -163,60 +172,70 @@ export default function RiwayatStok() {
             </select>
           </label>
 
-          <label className="space-y-1">
+          <label className="block min-w-0 space-y-1">
             <span className="text-xs font-medium text-default">
               Tanggal Awal
             </span>
+
             <input
               type="date"
               value={startDate}
               max={endDate || undefined}
               onChange={(event) => setStartDate(event.target.value)}
-              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+              className="w-full min-w-0 rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none transition focus:border-primary"
             />
           </label>
 
-          <label className="space-y-1">
+          <label className="block min-w-0 space-y-1">
             <span className="text-xs font-medium text-default">
               Tanggal Akhir
             </span>
+
             <input
               type="date"
               value={endDate}
               min={startDate || undefined}
               onChange={(event) => setEndDate(event.target.value)}
-              className="w-full rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+              className="w-full min-w-0 rounded-lg border border-app-border bg-app-card px-3 py-2.5 text-sm text-heading outline-none transition focus:border-primary"
             />
           </label>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
-        <div className="overflow-x-auto p-1">
-          <table className="w-full min-w-[950px] border-collapse text-center">
+      {/* Tabel riwayat stok */}
+      <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+        <div className="w-full min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[850px] border-collapse text-center">
             <thead>
               <tr className="bg-primary text-white">
                 <th className="w-[6%] rounded-tl-lg px-3 py-3 text-xs font-semibold">
                   No
                 </th>
+
                 <th className="w-[14%] px-3 py-3 text-xs font-semibold">
                   ID Transaksi
                 </th>
+
                 <th className="w-[15%] px-3 py-3 text-xs font-semibold">
                   Tanggal
                 </th>
+
                 <th className="w-[12%] px-3 py-3 text-xs font-semibold">
                   Waktu
                 </th>
+
                 <th className="w-[18%] px-3 py-3 text-xs font-semibold">
                   Nama Bahan
                 </th>
+
                 <th className="w-[12%] px-3 py-3 text-xs font-semibold">
                   Jumlah
                 </th>
+
                 <th className="w-[13%] px-3 py-3 text-xs font-semibold">
                   Jenis
                 </th>
+
                 <th className="w-[10%] rounded-tr-lg px-3 py-3 text-xs font-semibold">
                   Aksi
                 </th>
@@ -237,10 +256,11 @@ export default function RiwayatStok() {
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center">
                     <p className="text-sm text-red-600">{error}</p>
+
                     <button
                       type="button"
                       onClick={fetchHistory}
-                      className="mt-3 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary-hover"
+                      className="mt-3 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white transition hover:bg-primary-hover"
                     >
                       Coba Lagi
                     </button>
@@ -257,27 +277,35 @@ export default function RiwayatStok() {
                         ? index + 1
                         : (safeCurrentPage - 1) * rowsPerPage + index + 1}
                     </td>
+
                     <td className="px-3 py-3 text-sm font-medium text-heading">
                       {item.id}
                     </td>
+
                     <td className="px-3 py-3 text-sm text-heading">
                       {formatDate(item.date)}
                     </td>
+
                     <td className="px-3 py-3 text-sm text-heading">
                       {item.time}
                     </td>
+
                     <td className="px-3 py-3 text-sm text-heading">
                       <div>{item.materialName}</div>
+
                       <div className="text-xs text-default">
                         {item.materialCode}
                       </div>
                     </td>
+
                     <td className="px-3 py-3 text-sm text-heading">
                       {item.quantity} {item.unit}
                     </td>
+
                     <td className="px-3 py-3">
                       <TypeBadge type={item.type} />
                     </td>
+
                     <td className="px-3 py-2.5">
                       <button
                         type="button"
@@ -304,7 +332,8 @@ export default function RiwayatStok() {
           </table>
         </div>
 
-        <div className="px-4 pb-4">
+        {/* Pagination */}
+        <div className="w-full min-w-0 px-3 pb-4 pt-3 sm:px-4">
           <TablePagination
             currentPage={safeCurrentPage}
             totalPages={totalPages}
@@ -316,6 +345,6 @@ export default function RiwayatStok() {
           />
         </div>
       </section>
-    </div>
+    </main>
   );
 }

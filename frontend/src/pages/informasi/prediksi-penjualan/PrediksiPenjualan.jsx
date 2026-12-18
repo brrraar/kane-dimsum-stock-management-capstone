@@ -1,14 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-
-import {
-  FiPackage,
-  FiCalendar,
-  FiTrendingUp,
-  FiActivity,
-  FiAlertCircle,
-  FiRefreshCw,
-} from "react-icons/fi";
-
+import { useEffect, useState } from "react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -19,8 +9,10 @@ import {
   Tooltip,
   ReferenceArea,
 } from "recharts";
+import { FiRefreshCw, FiAlertCircle } from "react-icons/fi";
 
 import api from "../../../services/api";
+import ForecastOverview from "./ForecastOverview";
 
 const MONTHS = [
   "Jan",
@@ -40,631 +32,507 @@ const MONTHS = [
 const formatNumber = (value) =>
   new Intl.NumberFormat("id-ID", {
     maximumFractionDigits: 1,
-  }).format(Number(value || 0));
+  }).format(Number(value) || 0);
 
-const formatPeriod = (period) => {
-  if (!period) return "-";
-
-  const [year, month] = period.split("-").map(Number);
-
-  return `${MONTHS[month - 1]} ${year}`;
-};
-
-const getMonthLabel = (period) => {
-  if (!period) return "-";
-
-  const [year, month] = period.split("-").map(Number);
-
-  if (month === 1 && year !== 2026) {
-    return `Jan '${String(year).slice(-2)}`;
+const getMonthLabel = (month, year) => {
+  if (month >= 1 && month <= 12) {
+    return `${MONTHS[month - 1]}${
+      year !== 2026 ? ` '${String(year).slice(-2)}` : ""
+    }`;
   }
-
-  return MONTHS[month - 1] || "-";
+  return "-";
 };
 
-/* ================================
-   SUMMARY CARD
-================================ */
+// =====================================================
+// KARTU PREDIKSI PER PRODUK
+// =====================================================
 
-function SummaryCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  iconColor = "text-primary",
-  iconBackground = "bg-primary-light",
-}) {
-  return (
-    <div className="flex min-h-[105px] items-start justify-between gap-3 rounded-xl border border-app-border bg-app-card p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-default">{title}</p>
+const ProductForecastCard = ({ product }) => {
+  const records = Array.isArray(product.data) ? product.data : [];
 
-        <h2 className="mt-2 text-2xl font-bold text-heading">{value}</h2>
+  const actualRecords = records
+    .filter((item) => item.type === "Aktual")
+    .sort((a, b) => a.year - b.year || a.month - b.month);
 
-        {description && (
-          <p className="mt-1 text-[11px] text-default">{description}</p>
-        )}
-      </div>
+  const predictionRecords = records
+    .filter((item) => item.type === "Prediksi")
+    .sort((a, b) => a.year - b.year || a.month - b.month);
 
-      <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconBackground} ${iconColor}`}
-      >
-        <Icon size={18} />
-      </div>
-    </div>
-  );
-}
+  const lastActual = actualRecords[actualRecords.length - 1];
 
-/* ================================
-   CUSTOM TOOLTIP
-================================ */
+  const averageActual = actualRecords.length
+    ? actualRecords.reduce((sum, item) => sum + Number(item.quantity || 0), 0) /
+      actualRecords.length
+    : 0;
 
-function CustomTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
-
-  const actual = payload.find((item) => item.dataKey === "actual");
-
-  const prediction = payload.find((item) => item.dataKey === "prediction");
-
-  const isAnchor = prediction?.payload?.anchor;
-
-  return (
-    <div className="rounded-lg border border-app-border bg-app-card p-3 shadow-lg">
-      <p className="mb-2 text-xs font-semibold text-heading">
-        {formatPeriod(label)}
-      </p>
-
-      {actual?.value != null && (
-        <div className="mb-1 flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-blue-600" />
-
-          <span className="text-xs text-default">Aktual:</span>
-
-          <span className="text-xs font-semibold text-heading">
-            {formatNumber(actual.value)}
-          </span>
-        </div>
-      )}
-
-      {prediction?.value != null && !isAnchor && (
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-amber-500" />
-
-          <span className="text-xs text-default">Prediksi:</span>
-
-          <span className="text-xs font-semibold text-heading">
-            {formatNumber(prediction.value)}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ProductForecastChart({ product }) {
-  const actualData = product.data.filter((item) => item.Jenis === "Aktual");
-
-  const predictionData = product.data.filter(
-    (item) => item.Jenis === "Prediksi",
-  );
-
-  const lastActual = actualData[actualData.length - 1];
-
-  const previousActual = actualData[actualData.length - 2];
-
-  const averageActual =
-    actualData.length > 0
-      ? actualData.reduce(
-          (total, item) => total + Number(item.Jumlah_Terjual),
-          0,
-        ) / actualData.length
-      : 0;
-
-  const forecastTotal = predictionData.reduce(
-    (total, item) => total + Number(item.Jumlah_Terjual),
+  const totalPrediction = predictionRecords.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
     0,
   );
 
-  const percentageChange =
-    previousActual && Number(previousActual.Jumlah_Terjual) !== 0
-      ? ((Number(lastActual.Jumlah_Terjual) -
-          Number(previousActual.Jumlah_Terjual)) /
-          Number(previousActual.Jumlah_Terjual)) *
-        100
-      : null;
+  const firstPredictionLabel = predictionRecords.length
+    ? getMonthLabel(predictionRecords[0].month, predictionRecords[0].year)
+    : "-";
 
-  const chartData = product.data.map((item) => ({
-    period: item.Periode,
-    actual: item.Jenis === "Aktual" ? Number(item.Jumlah_Terjual) : null,
-    prediction: item.Jenis === "Prediksi" ? Number(item.Jumlah_Terjual) : null,
-    type: item.Jenis,
-    anchor: false,
-  }));
+  const lastPredictionLabel = predictionRecords.length
+    ? getMonthLabel(
+        predictionRecords[predictionRecords.length - 1].month,
+        predictionRecords[predictionRecords.length - 1].year,
+      )
+    : "-";
 
-  // Sambungkan garis prediksi dari aktual terakhir.
-  const lastActualIndex = chartData.findIndex(
-    (item) => item.period === lastActual?.Periode,
-  );
+  const lastActualLabel = lastActual
+    ? getMonthLabel(lastActual.month, lastActual.year)
+    : "-";
 
-  if (lastActualIndex >= 0) {
-    chartData[lastActualIndex].prediction = Number(lastActual.Jumlah_Terjual);
-
-    chartData[lastActualIndex].anchor = true;
-  }
-
-  const firstForecastPeriod = predictionData[0]?.Periode;
-
-  const lastForecastPeriod = predictionData[predictionData.length - 1]?.Periode;
+  const chartData = [
+    ...actualRecords.map((item) => ({
+      key: `${item.year}-${item.month}`,
+      label: getMonthLabel(item.month, item.year),
+      actual: Number(item.quantity) || 0,
+      prediction: null,
+    })),
+    ...predictionRecords.map((item, index) => ({
+      key: `${item.year}-${item.month}`,
+      label: getMonthLabel(item.month, item.year),
+      actual: null,
+      prediction:
+        index === 0 && lastActual
+          ? Number(lastActual.quantity) || 0
+          : Number(item.quantity) || 0,
+    })),
+  ];
 
   return (
-    <section className="overflow-hidden rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-5">
-      {/* Chart Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <article className="w-full min-w-0 overflow-hidden rounded-xl border border-[#E8E4E1] bg-white p-3 sm:p-4 lg:p-5">
+      {/* Header produk */}
+      <div className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-primary">
-              Grafik Prediksi Produk
-            </span>
+          <h3 className="break-words text-sm font-bold text-[#292525] sm:text-base">
+            {product.name}
+          </h3>
 
-            <span className="text-[10px] text-default">Aktual vs Prediksi</span>
-          </div>
+          <p className="mt-1 text-[10px] text-gray-500 sm:text-xs">
+            {actualRecords.length
+              ? `${getMonthLabel(
+                  actualRecords[0].month,
+                  actualRecords[0].year,
+                )} – ${lastActualLabel}`
+              : "Data aktual belum tersedia"}
 
-          <h2 className="text-sm font-bold text-heading">{product.name}</h2>
+            {predictionRecords.length > 0 && ` → ${lastPredictionLabel}`}
+          </p>
         </div>
 
-        {/* Legend */}
-        <div className="flex shrink-0 items-center gap-3 self-start rounded-lg border border-app-border px-3 py-2">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-blue-600" />
+        <div className="flex w-fit shrink-0 items-center gap-3 rounded-lg bg-[#FBF9F8] px-3 py-2 text-[10px] sm:gap-4 sm:text-xs">
+          <span className="flex items-center gap-1.5 text-gray-600">
+            <span className="h-0.5 w-3 bg-[#2861B5]" />
+            Aktual
+          </span>
 
-            <span className="text-[10px] text-default">Aktual</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-
-            <span className="text-[10px] text-default">Prediksi</span>
-          </div>
+          <span className="flex items-center gap-1.5 text-gray-600">
+            <span className="w-3 border-t border-dashed border-[#D9A22E]" />
+            Prediksi
+          </span>
         </div>
       </div>
 
-      {/* Product Statistics */}
-      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-app-border bg-app-bg p-3">
-          <p className="text-[10px] text-default">
-            Aktual Terakhir ({formatPeriod(lastActual?.Periode)})
+      {/* Ringkasan */}
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="min-w-0 rounded-lg bg-[#F8F7F6] p-3">
+          <p className="text-[10px] text-gray-500 sm:text-xs">
+            Aktual terakhir · {lastActualLabel}
           </p>
-
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="text-lg font-bold text-heading">
-              {formatNumber(lastActual?.Jumlah_Terjual)}
-            </span>
-
-            {percentageChange !== null && (
-              <span
-                className={`rounded-md px-1.5 py-1 text-[9px] font-semibold ${
-                  percentageChange >= 0
-                    ? "bg-green-50 text-green-700"
-                    : "bg-red-50 text-red-700"
-                }`}
-              >
-                {percentageChange > 0 ? "+" : ""}
-                {formatNumber(percentageChange)}% vs sebelumnya
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-app-border bg-app-bg p-3">
-          <p className="text-[10px] text-default">
-            Rata-rata Aktual ({actualData.length} Bulan)
-          </p>
-
-          <p className="mt-1 text-lg font-bold text-heading">
-            {formatNumber(averageActual)}
-
-            <span className="ml-1 text-[10px] font-normal text-default">
-              porsi/bln
-            </span>
+          <p className="mt-1 break-words text-sm font-bold text-[#393333] sm:text-base">
+            {formatNumber(lastActual?.quantity)} porsi
           </p>
         </div>
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <p className="text-[10px] text-amber-700">
-            Prediksi {predictionData.length} Bulan
+        <div className="min-w-0 rounded-lg bg-[#F8F7F6] p-3">
+          <p className="text-[10px] text-gray-500 sm:text-xs">
+            Rata-rata aktual · {actualRecords.length} bulan
           </p>
+          <p className="mt-1 break-words text-sm font-bold text-[#393333] sm:text-base">
+            {formatNumber(averageActual)} porsi/bulan
+          </p>
+        </div>
 
-          <p className="mt-1 text-lg font-bold text-amber-700">
-            {formatNumber(forecastTotal)}
-
-            <span className="ml-1 text-[10px] font-normal">total porsi</span>
+        <div className="min-w-0 rounded-lg bg-[#FFF3E2] p-3">
+          <p className="text-[10px] text-[#9B6A2D] sm:text-xs">
+            Prediksi · {firstPredictionLabel} – {lastPredictionLabel}
+          </p>
+          <p className="mt-1 break-words text-sm font-bold text-[#8A5927] sm:text-base">
+            {formatNumber(totalPrediction)} porsi
           </p>
         </div>
       </div>
 
-      {/* Chart */}
-      <div className="h-[260px] w-full sm:h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={chartData}
-            margin={{
-              top: 12,
-              right: 12,
-              left: -15,
-              bottom: 5,
-            }}
-          >
-            <CartesianGrid
-              stroke="#E5E7EB"
-              strokeDasharray="3 3"
-              vertical={false}
-            />
+      {/* Grafik produk */}
+      <div className="mt-4 h-[200px] w-full min-w-0 sm:mt-5 sm:h-[240px]">
+        {chartData.length > 0 ? (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={chartData}
+              margin={{
+                top: 15,
+                right: 12,
+                left: -18,
+                bottom: 5,
+              }}
+            >
+              {firstPredictionLabel !== "-" && (
+                <ReferenceArea
+                  x1={firstPredictionLabel}
+                  x2={lastPredictionLabel}
+                  fill="#FFF3DC"
+                  fillOpacity={0.7}
+                  strokeOpacity={0}
+                />
+              )}
 
-            {firstForecastPeriod && lastForecastPeriod && (
-              <ReferenceArea
-                x1={firstForecastPeriod}
-                x2={lastForecastPeriod}
-                fill="#F59E0B"
-                fillOpacity={0.06}
-                strokeOpacity={0}
+              <CartesianGrid
+                stroke="#EEEAE7"
+                strokeDasharray="2 3"
+                vertical={false}
               />
-            )}
 
-            <XAxis
-              dataKey="period"
-              tickFormatter={getMonthLabel}
-              tick={{
-                fontSize: 10,
-                fill: "#9CA3AF",
-              }}
-              axisLine={{ stroke: "#E5E7EB" }}
-              tickLine={false}
-              interval={0}
-            />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 10, fill: "#77716E" }}
+                axisLine={false}
+                tickLine={false}
+                minTickGap={12}
+              />
 
-            <YAxis
-              allowDecimals={false}
-              tick={{
-                fontSize: 10,
-                fill: "#9CA3AF",
-              }}
-              axisLine={false}
-              tickLine={false}
-            />
+              <YAxis
+                tick={{ fontSize: 9, fill: "#77716E" }}
+                axisLine={false}
+                tickLine={false}
+                width={35}
+                domain={[0, "auto"]}
+              />
 
-            <Tooltip content={<CustomTooltip />} />
+              <Tooltip
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null;
 
-            {/* Actual Line */}
-            <Line
-              type="monotone"
-              dataKey="actual"
-              name="Aktual"
-              stroke="#2563EB"
-              strokeWidth={2}
-              connectNulls={false}
-              dot={{
-                r: 3,
-                fill: "#FFFFFF",
-                stroke: "#2563EB",
-                strokeWidth: 2,
-              }}
-              activeDot={{
-                r: 5,
-                fill: "#2563EB",
-              }}
-            />
+                  const item = payload[0].payload;
 
-            {/* Prediction Line */}
-            <Line
-              type="monotone"
-              dataKey="prediction"
-              name="Prediksi"
-              stroke="#F59E0B"
-              strokeWidth={2}
-              strokeDasharray="5 4"
-              connectNulls={false}
-              dot={{
-                r: 3,
-                fill: "#FFFFFF",
-                stroke: "#F59E0B",
-                strokeWidth: 2,
-              }}
-              activeDot={{
-                r: 5,
-                fill: "#F59E0B",
-              }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+                  return (
+                    <div className="rounded-lg border border-gray-100 bg-white p-3 shadow-lg">
+                      <p className="text-xs text-gray-500">{label}</p>
+
+                      {item.actual != null && (
+                        <p className="mt-1 text-xs font-semibold text-blue-700">
+                          Aktual: {formatNumber(item.actual)} porsi
+                        </p>
+                      )}
+
+                      {item.prediction != null && (
+                        <p className="mt-1 text-xs font-semibold text-amber-700">
+                          Prediksi: {formatNumber(item.prediction)} porsi
+                        </p>
+                      )}
+                    </div>
+                  );
+                }}
+              />
+
+              <Line
+                type="monotone"
+                dataKey="actual"
+                name="Aktual"
+                stroke="#2861B5"
+                strokeWidth={2}
+                connectNulls
+                dot={{ r: 2.5, fill: "#2861B5", strokeWidth: 0 }}
+                activeDot={{ r: 5 }}
+              />
+
+              <Line
+                type="monotone"
+                dataKey="prediction"
+                name="Prediksi"
+                stroke="#D9A22E"
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                connectNulls
+                dot={{
+                  r: 3,
+                  fill: "#FFFFFF",
+                  stroke: "#D9A22E",
+                  strokeWidth: 2,
+                }}
+                activeDot={{ r: 5 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : (
+          <div className="flex h-full items-center justify-center text-xs text-gray-400">
+            Data grafik produk belum tersedia.
+          </div>
+        )}
       </div>
 
-      {/* Chart Footer */}
-      <div className="mt-2 flex items-center justify-between text-[9px] text-default">
-        <span>Satuan: Porsi terjual per bulan</span>
-
+      <div className="mt-2 flex flex-wrap justify-between gap-2 text-[10px] text-gray-500">
+        <span>Satuan: porsi terjual per bulan</span>
         <span>
-          {formatPeriod(product.data[0]?.Periode)} -{" "}
-          {formatPeriod(product.data[product.data.length - 1]?.Periode)}
+          Prediksi: {firstPredictionLabel} – {lastPredictionLabel}
         </span>
+      </div>
+    </article>
+  );
+};
+
+// =====================================================
+// EVALUASI MODEL
+// =====================================================
+
+const ModelEvaluation = ({ daily }) => {
+  const comparison = daily?.comparison || [];
+
+  return (
+    <section className="w-full min-w-0 overflow-hidden rounded-xl border border-[#E8E4E1] bg-white">
+      <div className="flex flex-col justify-between gap-2 p-3 sm:flex-row sm:items-center sm:p-4">
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-[#292525] sm:text-base">
+            Evaluasi Model Prediksi Total
+          </h2>
+          <p className="mt-1 text-[10px] text-gray-500 sm:text-xs">
+            Perbandingan Baseline, Prophet, dan SARIMA · Data hingga{" "}
+            {daily?.dataSampai || "-"}
+          </p>
+        </div>
+
+        <span className="w-fit shrink-0 rounded-full bg-[#F9E9E9] px-3 py-1 text-[10px] font-semibold text-[#8A292F]">
+          {daily?.model || "Model belum tersedia"} Terpilih
+        </span>
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[650px] text-left text-[11px]">
+          <thead className="bg-[#F8F6F5] text-gray-600">
+            <tr>
+              <th className="px-3 py-3 font-semibold sm:px-4">Model</th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-4">
+                MAE Harian
+              </th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-4">
+                WAPE Harian
+              </th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-4">
+                MAE Mingguan
+              </th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-4">
+                RMSE Mingguan
+              </th>
+              <th className="px-3 py-3 text-right font-semibold sm:px-4">
+                WAPE Mingguan
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {comparison.map((item) => {
+              const selected = item.model === daily?.model;
+
+              return (
+                <tr
+                  key={item.model}
+                  className={
+                    selected
+                      ? "bg-[#F9EAEA] font-semibold text-[#781D27]"
+                      : "border-t border-gray-100 text-gray-700"
+                  }
+                >
+                  <td className="px-3 py-3 sm:px-4">{item.model}</td>
+                  <td className="px-3 py-3 text-right sm:px-4">
+                    {formatNumber(item.MAE_harian)}
+                  </td>
+                  <td className="px-3 py-3 text-right sm:px-4">
+                    {formatNumber(item["WAPE_%_harian"])}%
+                  </td>
+                  <td className="px-3 py-3 text-right sm:px-4">
+                    {formatNumber(item.MAE_mingguan)}
+                  </td>
+                  <td className="px-3 py-3 text-right sm:px-4">
+                    {formatNumber(item.RMSE_mingguan)}
+                  </td>
+                  <td className="px-3 py-3 text-right sm:px-4">
+                    {formatNumber(item["WAPE_%_mingguan"])}%
+                  </td>
+                </tr>
+              );
+            })}
+
+            {comparison.length === 0 && (
+              <tr>
+                <td colSpan={6} className="p-5 text-center text-gray-400">
+                  Data evaluasi model belum tersedia.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </section>
   );
-}
+};
 
-/* ================================
-   MAIN PAGE
-================================ */
+// =====================================================
+// HALAMAN UTAMA
+// =====================================================
 
-export default function PrediksiPenjualan() {
-  const [products, setProducts] = useState([]);
-
-  const [summary, setSummary] = useState({
-    totalProducts: 0,
-    actualMonths: 0,
-    forecastMonths: 0,
-    lastActualPeriod: null,
-    forecastStart: null,
-    forecastEnd: null,
-  });
-
+const PrediksiPenjualan = () => {
+  const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [aiForecast, setAiForecast] = useState(null);
 
-  /* FETCH FORECAST DATA */
-  const loadForecast = useCallback(async () => {
+  const fetchForecast = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const [response, aiRes] = await Promise.all([
-        api.get("/forecast"),
-        api.get("/forecast/ai").catch(() => null),
-      ]);
-      if (aiRes?.data?.data) {
-        setAiForecast(aiRes.data.data);
+      const response = await api.get("/forecast");
+
+      if (!response.data.success) {
+        throw new Error(response.data.message || "Gagal mengambil data.");
       }
 
-      const data = response.data?.data;
-
-      if (!data) {
-        throw new Error("Format data prediksi penjualan tidak valid.");
-      }
-
-      setProducts(
-        (data.products || []).map((product) => ({
-          ...product,
-          data: (product.data || []).map((item) => ({
-            ...item,
-            Tahun: Number(item.Tahun),
-            Bulan: Number(item.Bulan),
-            Jumlah_Terjual: Number(item.Jumlah_Terjual || 0),
-          })),
-        })),
-      );
-
-      setSummary({
-        totalProducts: Number(data.summary?.totalProducts || 0),
-        actualMonths: Number(data.summary?.actualMonths || 0),
-        forecastMonths: Number(data.summary?.forecastMonths || 0),
-        lastActualPeriod: data.summary?.lastActualPeriod || null,
-        forecastStart: data.summary?.forecastStart || null,
-        forecastEnd: data.summary?.forecastEnd || null,
-      });
+      setForecast(response.data.data);
     } catch (err) {
+      console.error("Fetch Forecast Error:", err);
+
       setError(
         err.response?.data?.message ||
           err.message ||
-          "Gagal mengambil data prediksi penjualan.",
+          "Terjadi kesalahan saat mengambil data prediksi.",
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    loadForecast();
-  }, [loadForecast]);
+    fetchForecast();
+  }, []);
 
-  /* FORECAST PERIOD */
-  const forecastMonths = useMemo(() => {
-    return [
-      ...new Set(
-        products.flatMap((product) =>
-          product.data
-            .filter((item) => item.Jenis === "Prediksi")
-            .map((item) => item.Periode),
-        ),
-      ),
-    ].sort();
-  }, [products]);
+  if (loading) {
+    return (
+      <div className="flex min-h-[350px] w-full items-center justify-center">
+        <div className="text-center">
+          <FiRefreshCw className="mx-auto animate-spin text-2xl text-[#781D27]" />
+          <p className="mt-3 text-sm text-gray-500">
+            Memuat prediksi penjualan...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-  return (
-    <section className="w-full min-w-0 space-y-5 overflow-hidden rounded-xl border border-app-border bg-app-card p-4 shadow-sm md:p-6">
-      {/* PAGE HEADER */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  if (error) {
+    return (
+      <div className="m-3 rounded-xl border border-red-200 bg-white p-4 sm:m-5 sm:p-6">
+        <div className="flex items-center gap-2 text-red-700">
+          <FiAlertCircle />
+          <h3 className="font-semibold">Gagal Memuat Data</h3>
+        </div>
+
+        <p className="mt-2 break-words text-sm text-gray-600">{error}</p>
 
         <button
-          type="button"
-          onClick={loadForecast}
-          disabled={loading}
-          className="flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-app-border px-3 text-xs font-medium text-default transition hover:bg-app-bg disabled:opacity-50 sm:self-center"
+          onClick={fetchForecast}
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#781D27] px-4 py-2 text-sm text-white hover:bg-[#641820]"
         >
-          <FiRefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          Refresh Data
+          <FiRefreshCw size={15} />
+          Coba Lagi
         </button>
       </div>
+    );
+  }
 
-      {/* SUMMARY CARDS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <SummaryCard
-          title="Total Produk"
-          value={`${summary.totalProducts} Produk`}
-          description="Produk yang memiliki data forecasting"
-          icon={FiPackage}
-        />
+  if (!forecast) return null;
 
-        <SummaryCard
-          title="Periode Prediksi"
-          value={`${summary.forecastMonths} Bulan`}
-          description={
-            summary.forecastStart && summary.forecastEnd
-              ? `${formatPeriod(summary.forecastStart)} - ${formatPeriod(summary.forecastEnd)}`
-              : "Belum tersedia"
-          }
-          icon={FiCalendar}
-          iconColor="text-amber-600"
-          iconBackground="bg-amber-50"
-        />
-      </div>
+  return (
+    <main className="min-h-full w-full min-w-0 bg-[#F7F6F4] p-3 sm:p-4 lg:p-6">
+      <div className="w-full min-w-0 space-y-5 lg:space-y-6">
+        {/* HEADER */}
+        <header className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8A292F]">
+              Informasi / Analitik Penjualan
+            </p>
 
-      {/* INFORMATION */}
-      <div className="flex flex-col gap-2 rounded-lg border border-blue-100 bg-blue-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <FiActivity className="shrink-0 text-blue-600" size={17} />
+            <h1 className="mt-1 text-xl font-bold text-[#292525] sm:text-2xl">
+              Prediksi Penjualan
+            </h1>
 
-          <p className="text-xs text-blue-800">
-            Grafik membandingkan data aktual dan hasil prediksi penjualan.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[10px] font-medium text-blue-700">
-          <FiTrendingUp size={13} />
-          {forecastMonths.length} bulan forecasting
-        </div>
-      </div>
-
-      {/* ERROR */}
-      {error && (
-        <div className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <FiAlertCircle size={17} />
-            <span>{error}</span>
+            <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+              Lihat estimasi total penjualan harian dan tren bulanan untuk tiap
+              produk.
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={loadForecast}
-            className="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
-          >
-            Coba Lagi
-          </button>
-        </div>
-      )}
+          <div className="flex w-fit max-w-full items-center gap-2 rounded-lg border border-[#E8E4E1] bg-white px-3 py-2">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#8A292F]" />
 
-      {/* LOADING */}
-      {loading ? (
-        <div className="flex min-h-[250px] items-center justify-center rounded-xl border border-app-border bg-app-bg">
-          <FiRefreshCw className="mr-2 animate-spin text-primary" size={18} />
+            <span className="text-[10px] text-gray-600 sm:text-xs">
+              Data hingga {forecast.daily?.dataSampai || "-"}
+            </span>
 
-          <span className="text-sm text-default">Memuat data prediksi...</span>
-        </div>
-      ) : error ? null : products.length === 0 ? (
-        /* EMPTY STATE */
-        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-app-border bg-app-bg p-6 text-center">
-          <FiPackage size={35} className="mb-3 text-gray-300" />
+            <button
+              onClick={fetchForecast}
+              title="Refresh data"
+              className="ml-1 shrink-0 text-gray-500 transition hover:text-[#781D27]"
+            >
+              <FiRefreshCw size={14} />
+            </button>
+          </div>
+        </header>
 
-          <p className="text-sm font-semibold text-heading">
-            Belum ada data prediksi penjualan
-          </p>
+        {/* 01 - PREDIKSI TOTAL */}
+        <ForecastOverview daily={forecast.daily} />
 
-          <p className="mt-1 text-xs text-default">
-            Data forecasting produk belum tersedia.
-          </p>
-        </div>
-      ) : (
-        /* PRODUCT CHARTS */
-        <div className="space-y-5">
-          {aiForecast && (
-            <div className="space-y-4 rounded-xl border border-app-border bg-app-bg p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-heading">
-                    Evaluasi Model AI: Prophet vs SARIMA vs Baseline
-                  </h2>
-                  <p className="text-xs text-default">
-                    Model terpilih: <span className="font-semibold text-primary">{aiForecast.model}</span> · Data sampai {aiForecast.data_sampai}
-                  </p>
-                </div>
-              </div>
+        {/* 02 - PREDIKSI PER PRODUK */}
+        <section className="w-full min-w-0 space-y-4">
+          <div className="flex min-w-0 flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A292F]">
+                02 / Per Produk
+              </p>
 
-              {aiForecast.perbandingan && (
-                <div className="overflow-x-auto rounded-lg border border-app-border bg-app-card p-3">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-app-border text-default">
-                        <th className="py-2 pr-3">Model</th>
-                        <th className="py-2 pr-3 text-right">MAE Harian</th>
-                        <th className="py-2 pr-3 text-right">WAPE Harian</th>
-                        <th className="py-2 pr-3 text-right">MAE Mingguan</th>
-                        <th className="py-2 pr-3 text-right">RMSE Mingguan</th>
-                        <th className="py-2 text-right">WAPE Mingguan</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {aiForecast.perbandingan.map((row) => {
-                        const isBest = row.model === aiForecast.model;
-                        return (
-                          <tr
-                            key={row.model}
-                            className={`border-b border-app-border/60 last:border-0 ${isBest ? "bg-primary-light/50 font-semibold text-heading" : ""}`}
-                          >
-                            <td className="py-2 pr-3">
-                              {row.model}
-                              {isBest && (
-                                <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-[10px] text-white">
-                                  Terpilih
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-2 pr-3 text-right">{row.MAE_harian}</td>
-                            <td className="py-2 pr-3 text-right">{row["WAPE_%_harian"]}%</td>
-                            <td className="py-2 pr-3 text-right">{row.MAE_mingguan}</td>
-                            <td className="py-2 pr-3 text-right">{row.RMSE_mingguan}</td>
-                            <td className="py-2 text-right">{row["WAPE_%_mingguan"]}%</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <h2 className="mt-1 text-base font-bold text-[#292525] sm:text-lg">
+                Prediksi Per Produk
+              </h2>
 
-              {aiForecast.prediksi && (
-                <div className="overflow-x-auto rounded-lg border border-app-border bg-app-card p-3">
-                  <h3 className="mb-2 text-xs font-semibold text-heading">
-                    Prediksi Penjualan Total 14 Hari ke Depan (pcs)
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
-                    {aiForecast.prediksi.map((p) => (
-                      <div
-                        key={p.tanggal}
-                        className="rounded-lg border border-app-border bg-app-bg p-2 text-center"
-                      >
-                        <p className="text-[10px] text-default">{p.tanggal}</p>
-                        <p className="mt-0.5 text-sm font-bold text-primary">{p.pcs} pcs</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <p className="text-xs text-gray-500">
+                Bandingkan penjualan aktual dengan estimasi bulanan tiap produk.
+              </p>
+            </div>
+
+            <span className="w-fit shrink-0 rounded-full bg-white px-3 py-1.5 text-[10px] text-gray-600">
+              {forecast.products?.length || 0} Produk · Prediksi Bulanan
+            </span>
+          </div>
+
+          {forecast.products?.length > 0 ? (
+            <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:gap-4">
+              {forecast.products.map((product) => (
+                <ProductForecastCard key={product.name} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[#E8E4E1] bg-white p-8 text-center text-sm text-gray-500">
+              Data prediksi produk belum tersedia.
             </div>
           )}
+        </section>
 
-          {products.map((product) => (
-            <ProductForecastChart key={product.name} product={product} />
-          ))}
-        </div>
-      )}
-
-      {/* FOOTER */}
-      <div className="border-t border-app-border pt-4">
-        <p className="text-[10px] leading-relaxed text-default">
-          Catatan: Data prediksi merupakan hasil perhitungan model forecasting.
-          Hasil aktual dan prediksi ditampilkan secara terpisah untuk memudahkan
-          analisis tren penjualan.
-        </p>
+        {/* 03 - EVALUASI MODEL */}
+        <ModelEvaluation daily={forecast.daily} />
       </div>
-    </section>
+    </main>
   );
-}
+};
+
+export default PrediksiPenjualan;

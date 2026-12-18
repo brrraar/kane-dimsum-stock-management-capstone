@@ -114,7 +114,7 @@ function SetupOpname({ materials, onBack, onStart, processing }) {
   };
 
   return (
-    <OpnamePage title="Stok Opname" onBack={onBack} maxWidth="max-w-3xl">
+    <OpnamePage title="Stok Opname" onBack={onBack} maxWidth="max-w-none">
       <div className="rounded-2xl border border-app-border p-5 shadow-sm md:p-6">
         <div className="space-y-4">
           <Field label="Tanggal Pemeriksaan" required>
@@ -244,7 +244,7 @@ function InputHasilOpname({
     <OpnamePage
       title="Input Hasil Stok Opname"
       onBack={onBack}
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-none"
     >
       <section className="rounded-2xl border border-app-border p-5 shadow-sm md:p-6">
         <div className="mb-6">
@@ -491,7 +491,7 @@ function HasilOpname({
     <OpnamePage
       title="Hasil Pemeriksaan Stok Opname"
       onBack={onBack}
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-none"
     >
       <section className="rounded-2xl border border-app-border p-5 shadow-sm md:p-6">
         <h2 className="text-base font-semibold text-primary">
@@ -1248,7 +1248,7 @@ export default function StokOpname() {
   }
 
   return (
-    <div className="space-y-5 font-sans">
+    <div className="w-full min-w-0 space-y-5 font-sans">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Total Opname"
@@ -1276,7 +1276,7 @@ export default function StokOpname() {
         />
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
+      <section className="w-full min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-card shadow-sm">
         <div className="flex flex-col gap-3 border-b border-app-border p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mt-1 text-sm text-default">

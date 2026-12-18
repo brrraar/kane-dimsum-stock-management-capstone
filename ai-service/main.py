@@ -16,9 +16,10 @@ def cek_kunci(x_api_key: str = Header(default="")):
 
 class Pertanyaan(BaseModel):
     pertanyaan: str = Field(min_length=1, max_length=500)
-    stok: list[dict] = []
-    batches: list[dict] = []
-    riwayat: list[dict] = []
+    stok: list[dict] = Field(default_factory=list)
+    batches: list[dict] = Field(default_factory=list)
+    riwayat: list[dict] = Field(default_factory=list)
+    percakapan: list[dict] = Field(default_factory=list)
     model: str = "gemini-3.8-flash"
 
 
@@ -37,8 +38,19 @@ def forecast():
 def chat(p: Pertanyaan):
     if p.model not in ("gemini-3.8-flash", "gpt-6-luna"):
         raise HTTPException(400, "Model tidak dikenal")
+
     try:
-        return jawab(p.pertanyaan, p.stok, p.model, p.riwayat, p.batches)
+        return jawab(
+            pertanyaan=p.pertanyaan,
+            stok=p.stok,
+            model=p.model,
+            riwayat=p.riwayat,
+            batches=p.batches,
+            percakapan=p.percakapan,
+        )
     except Exception as e:
         print("Chat gagal:", e)
-        raise HTTPException(503, "Layanan AI sedang tidak bisa diakses")
+        raise HTTPException(
+            503,
+            "Layanan AI sedang tidak bisa diakses",
+        )
