@@ -103,3 +103,5 @@ Link Drive Dataset: https://drive.google.com/drive/folders/1LhRJtECOqQUg1cuJSmK-
 | Data Science | Dashboard | React.js, Recharts, Express.js, dan Axios | Menampilkan visualisasi, indikator bisnis, dan hasil forecasting melalui aplikasi web. |
 | Data Science | Development Environment | Google Colab | Menjalankan notebook pengolahan data, analisis, dan pengembangan model. |
 
+# LANJUTKAN PENJELASAN
+
