@@ -23,31 +23,36 @@ Frontend terintegrasi dengan backend melalui REST API untuk mengambil, mengirim,
 
 ### 1. Persiapan
 
-Pastikan Node.js dan npm sudah terpasang pada perangkat. Backend dan database juga perlu dikonfigurasi agar fitur yang membutuhkan data dari server dapat digunakan.
+Pastikan **Node.js** dan **npm** sudah terinstal pada perangkat. Selain itu, pastikan backend dan database telah dikonfigurasi agar frontend dapat terhubung dengan layanan API dan mengakses data aplikasi.
 
 ### 2. Konfigurasi Environment
 
-Buat file `.env` berdasarkan `.env.example` yang tersedia di direktori frontend.
+Sebelum menjalankan aplikasi, buat file `.env` pada direktori `frontend/` dengan mengacu pada konfigurasi yang tersedia di `.env.example`.
+
+Sesuaikan konfigurasi alamat API backend:
 
 ```env
 VITE_API_URL=http://localhost:3000/api
 ```
 
 Keterangan:
+- `VITE_API_URL`: Menentukan alamat dasar REST API yang digunakan frontend untuk berkomunikasi dengan backend.
 
-- `VITE_API_URL`: Alamat dasar REST API backend yang digunakan frontend.
-
-Sesuaikan alamat tersebut apabila backend dijalankan pada host atau port yang berbeda.
+Sesuaikan URL tersebut dengan alamat backend yang digunakan, baik pada lingkungan pengembangan lokal maupun deployment.
 
 ### 3. Instalasi Dependency dan Menjalankan Aplikasi
 
-Masuk ke direktori frontend, instal seluruh dependency yang dibutuhkan, kemudian jalankan development server menggunakan perintah berikut:
+Masuk ke direktori frontend, kemudian instal seluruh dependency yang dibutuhkan dan jalankan development server:
 
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+Setelah proses berhasil, frontend dapat diakses melalui browser pada alamat:
+
+`http://localhost:5173`
 
 ## Fitur dan Halaman
 
