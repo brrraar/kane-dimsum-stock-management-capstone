@@ -9,6 +9,7 @@ Dokumen yang tersedia ditujukan bagi anggota tim pengembang, pihak UMKM Kane Dim
 - [Objectives](#objectives)
 - [Documentation Overview](#documentation-overview)
 - [Struktur Direktori](#struktur-direktori)
+- [Keterangan File](#keterangan-file)
 - [Project Status](#project-status)
 
 ## Objectives
@@ -120,12 +121,13 @@ Materi yang dibahas meliputi:
 
 Dokumen ini ditujukan bagi pemilik usaha maupun pegawai Kane Dimsum sebagai panduan dalam mengoperasikan sistem untuk mendukung kegiatan pengelolaan persediaan sehari-hari.
 
-Dokumen: Panduan Pemakaian Kane Dimsum Stock Management System
+Dokumen: [Panduan Pemakaian Kane Dimsum Stock Management System](https://github.com/brrraar/kane-dimsum-stock-management-capstone/blob/36910796ffffc45e347abe8297ed864c9964a924/docs/PANDUAN%20PEMAKAIAN.pdf)
 
 ## Struktur Direktori
 
 Berikut merupakan struktur direktori dokumentasi dalam repository:
 
+```text
 docs/
 │
 ├── API_KANE_DIMSUM_APP.pdf
@@ -136,7 +138,8 @@ docs/
 │
 ├── PANDUAN PEMAKAIAN.pdf
 │
-└── README.md
+└── README.md 
+```
 
 ## Keterangan File
 
