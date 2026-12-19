@@ -3,9 +3,10 @@ import os
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
-from chatbot import jawab
+from .chatbot import jawab
+from .paths import AI_SERVICE_DIR, PROCESSED_DIR
 
-load_dotenv()
+load_dotenv(AI_SERVICE_DIR / ".env")
 app = FastAPI(title="Kane Dimsum AI Service")
 
 
@@ -30,7 +31,7 @@ def health():
 
 @app.get("/forecast", dependencies=[Depends(cek_kunci)])
 def forecast():
-    with open("data/forecast.json", encoding="utf-8") as f:
+    with open(PROCESSED_DIR / "forecast.json", encoding="utf-8") as f:
         return json.load(f)
 
 

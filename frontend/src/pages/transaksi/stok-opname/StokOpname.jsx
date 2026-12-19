@@ -1305,7 +1305,7 @@ export default function StokOpname() {
                   setSearch("");
                   setAppliedSearch("");
                 }}
-                placeholder="Cari kode opname, kode bahan, atau nama bahan..."
+                placeholder="Cari kode opname..."
                 loading={loading}
                 canReset={Boolean(search || appliedSearch)}
               />

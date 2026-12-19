@@ -1,3 +1,4 @@
+from app.paths import PROCESSED_DIR
 import json
 import logging
 import numpy as np
@@ -7,7 +8,7 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 logging.getLogger("cmdstanpy").disabled = True
 
-data = pd.read_csv("data/harian.csv", parse_dates=["ds"])[["ds", "y"]]
+data = pd.read_csv(PROCESSED_DIR / "harian.csv", parse_dates=["ds"])[["ds", "y"]]
 BATAS = pd.Timestamp("2026-07-01")
 train = data[data.ds < BATAS]
 MULAI_UJI = pd.date_range(BATAS, data.ds.max() - pd.Timedelta(days=6), freq="7D")
@@ -96,7 +97,7 @@ MODEL = {"Baseline": baseline_pred, "Prophet": prophet_pred, "SARIMA": sarima_pr
 tabel = pd.DataFrame({nama: evaluasi(f) for nama, f in MODEL.items()}).T
 print("SARIMA:", order, seasonal)
 print(tabel.T.to_string())
-tabel.to_csv("data/metrik_forecast.csv")
+tabel.to_csv(PROCESSED_DIR / "metrik_forecast.csv")
 
 terbaik = tabel.drop("Baseline")["WAPE_%_mingguan"].idxmin()
 HORIZON = 14
@@ -107,7 +108,7 @@ perbandingan = [
     for nama, row in tabel.iterrows()
 ]
 
-with open("data/forecast.json", "w", encoding="utf-8") as f:
+with open(PROCESSED_DIR / "forecast.json", "w", encoding="utf-8") as f:
     json.dump(
         {
             "model": terbaik,

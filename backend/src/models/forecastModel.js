@@ -8,13 +8,13 @@ const __dirname = path.dirname(__filename);
 // Data prediksi bulanan di dalam backend
 const MONTHLY_DATA_PATH = path.resolve(
   __dirname,
-  "../data/forecasting_data.json",
+  "../../data/forecasting_data.json",
 );
 
 // Data prediksi harian di luar backend
 const DAILY_DATA_PATH = path.resolve(
   __dirname,
-  "../../../ai-service/data/forecast.json",
+  "../../../ai-service/data/processed/forecast.json",
 );
 
 const readJsonFile = async (filePath) => {

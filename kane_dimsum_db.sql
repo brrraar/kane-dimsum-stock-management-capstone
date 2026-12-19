@@ -27,6 +27,9 @@ SET time_zone = "+00:00";
 -- Table structure for table `chat_messages`
 --
 
+CREATE DATABASE kane_dimsum_db;
+USE kane_dimsum_db;
+
 CREATE TABLE `chat_messages` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `session_id` bigint(20) UNSIGNED NOT NULL,

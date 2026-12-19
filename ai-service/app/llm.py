@@ -1,10 +1,10 @@
-
 import time
 from dotenv import load_dotenv
+from pathlib import Path
 from google import genai
 from openai import OpenAI
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 HARGA = {
     # USD per 1 juta token (input, output)

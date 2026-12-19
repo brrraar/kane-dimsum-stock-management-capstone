@@ -2,9 +2,10 @@ import glob
 import chromadb
 import pandas as pd
 from sentence_transformers import SentenceTransformer
+from .paths import VECTOR_STORE_DIR, BUSINESS_DOCS_DIR, DATASET_DIR, PROCESSED_DIR
 
 embedder = SentenceTransformer("intfloat/multilingual-e5-small")
-db = chromadb.PersistentClient(path="data/chroma")
+db = chromadb.PersistentClient(path=str(VECTOR_STORE_DIR))
 
 
 def potong(teks, ukuran, overlap):
@@ -27,7 +28,7 @@ def bangun(ukuran):
         db.delete_collection(nama)
     koleksi = db.create_collection(nama, metadata={"hnsw:space": "cosine"})
     chunks = []
-    for path in sorted(glob.glob("docs_usaha/*.md")):
+    for path in sorted(glob.glob(str(BUSINESS_DOCS_DIR / "*.md"))):
         with open(path, encoding="utf-8") as f:
             chunks += potong(f.read(), ukuran, ukuran // 10)
     vektor = embedder.encode([f"passage: {c}" for c in chunks], normalize_embeddings=True)
@@ -49,7 +50,7 @@ def cari(pertanyaan, ukuran=500, k=3):
 
 
 def evaluasi():
-    uji = pd.read_csv("data/uji_rag.csv")
+    uji = pd.read_csv(DATASET_DIR / "uji_rag.csv")
     baris = []
     for ukuran, k in [(500, 3), (1000, 3), (500, 4), (1000, 2)]:
         hit, mrr, panjang = 0, 0, 0
@@ -72,7 +73,7 @@ def evaluasi():
         })
     tabel = pd.DataFrame(baris)
     print(tabel.to_string(index=False))
-    tabel.to_csv("data/metrik_rag.csv", index=False)
+    tabel.to_csv(PROCESSED_DIR / "metrik_rag.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
+from app.paths import DATASET_DIR, PROCESSED_DIR
 import re
 import pandas as pd
 
-df = pd.read_csv("data/penjualan.csv", parse_dates=["Tanggal Transaksi"])
+df = pd.read_csv(DATASET_DIR / "penjualan.csv", parse_dates=["Tanggal Transaksi"])
 
 # Isi kemasan produk tanpa angka "pcs" (hampers, dll.), sesuai info UMKM
 # contoh: {"basket eid hampers": 20}
@@ -21,7 +22,7 @@ df["total_pcs"] = df["Qty"] * df["isi_pcs"]
 df["borongan"] = df["Qty"] >= 50
 
 tanpa_isi = df.loc[df["isi_pcs"] == 0, "Nama Barang"].value_counts()
-tanpa_isi.to_csv("data/produk_tanpa_isi.csv")
+tanpa_isi.to_csv(PROCESSED_DIR / "produk_tanpa_isi.csv")
 
 semua_hari = pd.date_range(df["Tanggal Transaksi"].min(), df["Tanggal Transaksi"].max())
 
@@ -35,7 +36,7 @@ harian = pd.DataFrame({
     "y": deret(df[~df["borongan"]]).values,
     "y_borongan": deret(df[df["borongan"]]).values,
 })
-harian.to_csv("data/harian.csv", index=False)
+harian.to_csv(PROCESSED_DIR / "harian.csv", index=False)
 print(harian.describe())
 print("Baris borongan:", int(df["borongan"].sum()))
 print("Produk tanpa isi pcs:", len(tanpa_isi))

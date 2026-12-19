@@ -8,6 +8,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_va
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
+from .paths import DATASET_DIR, PROCESSED_DIR, MODEL_DIR
 
 NORMALISASI = {
     "brp": "berapa",
@@ -36,7 +37,7 @@ def buat_pipa(clf):
 
 
 def latih():
-    data = pd.read_csv("data/intent.csv")
+    data = pd.read_csv(DATASET_DIR / "intent.csv")
     kolom_teks = "text" if "text" in data.columns else "teks"
     X, y = data[kolom_teks].map(bersihkan), data["intent"]
 
@@ -61,10 +62,10 @@ def latih():
         )
         baris.append({"model": nama, "f1_macro": round(float(skor[nama]), 4)})
 
-    pd.DataFrame(baris).to_csv("data/metrik_intent.csv", index=False)
+    pd.DataFrame(baris).to_csv(PROCESSED_DIR / "metrik_intent.csv", index=False)
     terbaik = max(skor, key=skor.get)
-    joblib.dump(buat_pipa(model[terbaik]).fit(X, y), "data/intent.pkl")
-    print("Model terpilih (disimpan ke data/intent.pkl):", terbaik)
+    joblib.dump(buat_pipa(model[terbaik]).fit(X, y), MODEL_DIR / "intent.pkl")
+    print("Model terpilih (disimpan ke data/models/intent.pkl):", terbaik)
 
 
 if __name__ == "__main__":

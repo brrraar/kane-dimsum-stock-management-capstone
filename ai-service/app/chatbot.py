@@ -1,10 +1,11 @@
 import json
 import joblib
-from intent import bersihkan
-from llm import TOLAK, tanya
-from rag import cari
+from .intent import bersihkan
+from .llm import TOLAK, tanya
+from .rag import cari
+from .paths import MODEL_DIR, PROCESSED_DIR
 
-klasifikasi = joblib.load("data/intent.pkl")
+klasifikasi = joblib.load(MODEL_DIR / "intent.pkl")
 UKURAN_CHUNK = 1000  # pemenang eksperimen RAG (MRR 0.833 vs 0.688)
 
 INTENT_STOK_DB = {
@@ -18,7 +19,7 @@ INTENT_STOK_DB = {
 
 def _ringkasan_prediksi():
     try:
-        with open("data/forecast.json", encoding="utf-8") as f:
+        with open(PROCESSED_DIR / "forecast.json", encoding="utf-8") as f:
             fc = json.load(f)
         pred_7 = sum(p["pcs"] for p in fc.get("prediksi", [])[:7])
         return f"Prediksi penjualan 7 hari ke depan ({fc.get('model', 'SARIMA')}): {pred_7} pcs dimsum."
