@@ -732,42 +732,6 @@ ai-service/
 | `data/vector_store/` | Menyimpan database embedding ChromaDB |
 | `docs/business/` | Menyimpan dokumen pengetahuan bisnis Kane Dimsum |
 
-## 10. Keterbatasan Model dan Sistem AI
-
-Sistem AI Kane Dimsum masih memiliki beberapa keterbatasan yang perlu diperhatikan dalam penggunaan dan pengembangan berikutnya.
-
-### 10.1. Ketergantungan terhadap Kualitas dan Kelengkapan Data
-
-Kualitas jawaban chatbot sangat dipengaruhi oleh informasi yang tersedia pada database dan dokumen pengetahuan.
-
-Jika informasi tertentu belum tersedia, sistem tidak dapat memberikan angka yang pasti. Chatbot diarahkan untuk menyampaikan bahwa informasi tersebut belum tersedia daripada menghasilkan jawaban tanpa dasar data.
-
-### 10.2. Keterbatasan Proses Retrieval
-
-Mekanisme pencarian dokumen masih memiliki kemungkinan mengambil potongan dokumen yang kurang relevan. Pengembangan lebih lanjut dapat dilakukan melalui metadata filtering dan pengelompokan dokumen berdasarkan topik.
-
-### 10.3. Keterbatasan Informasi Penjualan Historis
-
-Dataset yang digunakan belum menyediakan seluruh dimensi operasional, seperti distribusi penjualan per outlet. Oleh karena itu, chatbot tidak dapat memastikan jumlah penjualan suatu produk pada outlet tertentu apabila informasi tersebut tidak tersedia dalam sumber data.
-
-### 10.4. Keterbatasan Informasi Resep dan Kebutuhan Bahan Baku
-
-Dokumen produk yang digunakan memuat informasi produk, kategori, harga, dan satuan. Namun, informasi takaran kuantitatif bahan baku atau Bill of Materials (BOM) belum tersedia secara lengkap.
-
-Akibatnya, chatbot belum dapat menghitung kebutuhan bahan baku secara akurat untuk setiap jumlah produksi produk tertentu.
-
-### 10.5. Keterbatasan Model Forecasting
-
-Model forecasting menggunakan data penjualan historis agregat dan menghasilkan estimasi penjualan harian untuk 14 hari ke depan.
-
-Model belum secara langsung memperkirakan kebutuhan masing-masing bahan baku karena hubungan kuantitatif antara produk dan komposisi bahan belum tersedia secara lengkap.
-
-Selain itu, perubahan permintaan akibat kegiatan khusus, pesanan katering, dan kondisi eksternal lainnya belum tentu dapat diprediksi dari fitur yang tersedia.
-
-### 10.6. Ketergantungan terhadap API Model Generatif
-
-Chatbot bergantung pada ketersediaan layanan Gemini dan OpenAI. Gangguan koneksi, timeout, kesalahan autentikasi, dan batas penggunaan API dapat memengaruhi proses pembuatan jawaban.
-
 ## 11. Pengembangan Selanjutnya
 
 Beberapa hal yang dapat dikembangkan lebih lanjut:
@@ -776,8 +740,7 @@ Beberapa hal yang dapat dikembangkan lebih lanjut:
 2. Mengembangkan retrieval menggunakan metadata filtering berdasarkan kategori dokumen.
 3. Menambahkan data BOM agar prediksi penjualan dapat dihubungkan dengan estimasi kebutuhan bahan baku.
 4. Memperbarui knowledge base secara otomatis ketika informasi produk atau SOP berubah.
-5. Mengembangkan pengujian chatbot dengan lebih banyak skenario pertanyaan.
-6. Mengoptimalkan waktu respons dan biaya penggunaan API model generatif.
+5. Mengoptimalkan waktu respons dan biaya penggunaan API model generatif.
 7. Mengembangkan integrasi dengan kanal komunikasi eksternal seperti WhatsApp atau Telegram.
 
 ---
