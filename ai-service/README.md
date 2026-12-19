@@ -104,9 +104,7 @@ Tahapan yang dilakukan:
 
 Rumus penghitungan total pcs:
 
-\[
-\text{Total Pcs} = \text{Qty} \times \text{Isi Pcs}
-\]
+**Total Pcs = Qty × Isi Pcs**
 
 Hasil preprocessing disimpan pada:
 
