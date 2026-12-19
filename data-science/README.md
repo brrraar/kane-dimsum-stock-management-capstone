@@ -125,65 +125,104 @@ Analisis eksploratif mencakup:
 Hasil EDA digunakan sebagai dasar untuk menentukan pendekatan analisis lanjutan dan kebutuhan feature engineering pada proses forecasting.
 
 
+
 ## 5. Business Analysis dan Visualisasi
 
-Analisis penjualan dilakukan berdasarkan lima pertanyaan bisnis yang telah dirumuskan pada tahap *Business Understanding*. Analisis ini mencakup perkembangan penjualan, performa produk, pola omzet harian, aktivitas penjualan berdasarkan hari, dan kontribusi kategori produk.
+Analisis penjualan dilakukan untuk memahami performa bisnis Kane Dimsum selama periode Januari–Oktober 2026. Proses analisis mengacu pada lima pertanyaan bisnis yang telah dirumuskan pada tahap *Business Understanding*.
 
-### 5.1 Ringkasan Analisis Bisnis
+### 5.1 Business Questions dan Key Findings
 
-| No. | Pertanyaan Bisnis | Fokus Analisis | Hasil Utama |
-|---|---|---|---|
-| 01 | Perkembangan penjualan | Omzet, transaksi, dan kuantitas produk per bulan | Maret memiliki omzet tertinggi, Oktober memiliki transaksi terbanyak, dan Agustus memiliki kuantitas penjualan tertinggi. |
-| 02 | Performa produk | Omzet dan kuantitas penjualan setiap produk | Dimsum Mentai 20 pcs memiliki omzet tertinggi, sedangkan Dimsum Mentai 1 pcs memiliki kuantitas penjualan tertinggi. |
-| 03 | Pola omzet harian | Distribusi dan fluktuasi omzet berdasarkan tanggal | Omzet harian memiliki variasi cukup tinggi, dengan puncak penjualan pada 17 Maret 2026. |
-| 04 | Penjualan berdasarkan hari | Omzet, transaksi, dan kuantitas berdasarkan hari | Rabu memiliki omzet dan kuantitas penjualan tertinggi. |
-| 05 | Kontribusi kategori produk | Perbandingan omzet dan kuantitas setiap kategori | Dimsum Mentai mendominasi kontribusi omzet dan kuantitas penjualan. |
+| ID | Business Question | Key Findings |
+|:---:|---|---|
+| **BQ01** | Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual? | Maret mencatat omzet tertinggi sebesar **Rp70,18 juta**. Oktober memiliki transaksi terbanyak (**425 transaksi**), sedangkan Agustus mencatat kuantitas penjualan tertinggi (**2.126 produk**). |
+| **BQ02** | Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi? | **Dimsum Mentai 20 pcs** menjadi penyumbang omzet terbesar (**Rp36,32 juta**), sedangkan **Dimsum Mentai 1 pcs** memiliki kuantitas penjualan tertinggi (**2.157 produk**). |
+| **BQ03** | Bagaimana pola perkembangan omzet harian Kane Dimsum? | Rata-rata omzet harian mencapai **Rp794.421,25**, dengan omzet tertinggi **Rp11.857.001** pada 17 Maret 2026. Perbedaan rata-rata dan median menunjukkan adanya fluktuasi omzet yang cukup besar. |
+| **BQ04** | Bagaimana pola penjualan produk berdasarkan hari dalam seminggu? | Rabu mencatat omzet tertinggi sebesar **Rp39,13 juta** dan kuantitas penjualan tertinggi sebanyak **2.204 produk**. Minggu menjadi hari dengan omzet terendah. |
+| **BQ05** | Bagaimana kontribusi masing-masing kategori produk terhadap omzet dan jumlah produk terjual? | **Dimsum Mentai** mendominasi dengan kontribusi omzet **46,68%** dan kuantitas penjualan **66,11%** dari keseluruhan penjualan. |
 
-### 5.2 Visualisasi Pertanyaan Bisnis
+### 5.2 Business Analysis Visualization
 
-**01. Perkembangan Penjualan Bulanan**
+Berikut merupakan visualisasi yang dihasilkan untuk menjawab masing-masing pertanyaan bisnis.
 
-![Visualisasi 1](visualization/pertanyaan_bisnis/%5B1%5D%20Bagaimana%20perkembangan%20omzet%2C%20jumlah%20transaksi%2C%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
+**BQ01 — Monthly Sales Performance**
 
-**02. Performa dan Kontribusi Produk**
+Analisis perkembangan omzet, jumlah transaksi, dan kuantitas produk terjual setiap bulan.
 
-![Visualisasi 2](visualization/pertanyaan_bisnis/%5B2%5D%20Produk%20apa%20yang%20memberikan%20kontribusi%20omzet%20terbesar%20dan%20memiliki%20jumlah%20penjualan%20tertinggi.png)
+![Monthly Sales Performance](visualization/pertanyaan_bisnis/%5B1%5D%20Bagaimana%20perkembangan%20omzet%2C%20jumlah%20transaksi%2C%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-**03. Pola Omzet Harian**
+**BQ02 — Product Sales Performance**
 
-![Visualisasi 3](visualization/pertanyaan_bisnis/%5B3%5D%20Bagaimana%20pola%20perkembangan%20omzet%20harian%20Kane%20Dimsum%20selama%20Januari%E2%80%93Oktober%202026.png)
+Analisis kontribusi omzet dan kuantitas penjualan untuk mengidentifikasi produk dengan performa penjualan tertinggi.
 
-**04. Penjualan Berdasarkan Hari**
+![Product Sales Performance](visualization/pertanyaan_bisnis/%5B2%5D%20Produk%20apa%20yang%20memberikan%20kontribusi%20omzet%20terbesar%20dan%20memiliki%20jumlah%20penjualan%20tertinggi.png)
 
-![Visualisasi 4](visualization/pertanyaan_bisnis/%5B4%5D%20Bagaimana%20pola%20penjualan%20produk%20berdasarkan%20hari%20dalam%20seminggu%20selama%20Januari%E2%80%93Oktober%202026.png)
+**BQ03 — Daily Revenue Trend**
 
-**05. Kontribusi Kategori Produk**
+Analisis perubahan omzet berdasarkan tanggal transaksi untuk melihat pola dan fluktuasi pendapatan harian.
 
-![Visualisasi 5](visualization/pertanyaan_bisnis/%5B5%5D%20Bagaimana%20kontribusi%20masing-masing%20kategori%20produk%20terhadap%20total%20omzet%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
+![Daily Revenue Trend](visualization/pertanyaan_bisnis/%5B3%5D%20Bagaimana%20pola%20perkembangan%20omzet%20harian%20Kane%20Dimsum%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-### 5.3 Analisis Lanjutan
+**BQ04 — Sales Performance by Day**
 
-Analisis tambahan dilakukan untuk memahami karakteristik transaksi dan pola pembelian pelanggan secara lebih mendalam.
+Perbandingan omzet, jumlah transaksi, dan kuantitas produk terjual berdasarkan hari dalam seminggu.
 
-| Analisis | Tujuan |
-|---|---|
-| **Pareto Analysis** | Mengetahui konsentrasi kontribusi omzet berdasarkan produk. |
-| **Market Basket Analysis** | Mengidentifikasi kombinasi produk yang sering muncul dalam satu transaksi. |
-| **Segmentasi Nilai Transaksi** | Mengelompokkan transaksi berdasarkan nilai subtotal menggunakan *binning*. |
-| **Segmentasi Waktu Transaksi** | Mengamati aktivitas transaksi berdasarkan enam periode waktu: Dini Hari, Pagi, Siang, Sore, Malam, dan Larut Malam. |
+![Sales Performance by Day](visualization/pertanyaan_bisnis/%5B4%5D%20Bagaimana%20pola%20penjualan%20produk%20berdasarkan%20hari%20dalam%20seminggu%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-**Hasil Visualisasi Analisis Lanjutan**
+**BQ05 — Product Category Contribution**
 
-| Pareto Analysis | Market Basket Analysis |
-|---|---|
-| ![Pareto](visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png) | ![Market Basket](visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png) |
+Analisis kontribusi setiap kategori produk terhadap total omzet dan kuantitas penjualan.
 
-| Segmentasi Nilai Transaksi | Segmentasi Waktu Transaksi |
-|---|---|
-| ![Binning](visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png) | ![Time Segmentation](visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png) |
+![Product Category Contribution](visualization/pertanyaan_bisnis/%5B5%5D%20Bagaimana%20kontribusi%20masing-masing%20kategori%20produk%20terhadap%20total%20omzet%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-Analisis tersebut memberikan gambaran tambahan mengenai produk penyumbang omzet, kombinasi pembelian, distribusi nilai transaksi, dan aktivitas penjualan berdasarkan waktu.
+### 5.3 Advanced Analysis
 
+Selain analisis utama, dilakukan analisis lanjutan untuk mengeksplorasi karakteristik produk, pola pembelian, serta perilaku transaksi pelanggan.
+
+| No. | Analysis | Method | Objective |
+|:---:|---|---|---|
+| 01 | **Pareto Analysis** | Pareto Principle | Mengidentifikasi produk yang memberikan kontribusi terbesar terhadap total omzet. |
+| 02 | **Market Basket Analysis** | Association Analysis | Menemukan kombinasi produk yang muncul secara bersamaan dalam transaksi. |
+| 03 | **Transaction Value Segmentation** | Binning | Mengelompokkan transaksi berdasarkan nilai subtotal untuk memahami distribusi nilai transaksi. |
+| 04 | **Transaction Time Segmentation** | Manual Grouping | Mengidentifikasi aktivitas transaksi berdasarkan enam periode waktu: Dini Hari, Pagi, Siang, Sore, Malam, dan Larut Malam. |
+
+**Advanced Analysis Visualization**
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>01. Pareto Analysis</strong>
+      <br>
+      <img src="visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png" alt="Pareto Analysis">
+      <br>
+      <sub>Konsentrasi kontribusi omzet berdasarkan produk.</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>02. Market Basket Analysis</strong>
+      <br>
+      <img src="visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png" alt="Market Basket Analysis">
+      <br>
+      <sub>Kombinasi produk dalam satu transaksi.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>03. Transaction Value Segmentation</strong>
+      <br>
+      <img src="visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png" alt="Transaction Value Segmentation">
+      <br>
+      <sub>Distribusi transaksi berdasarkan nilai subtotal.</sub>
+    </td>
+    <td width="50%" align="center">
+      <strong>04. Transaction Time Segmentation</strong>
+      <br>
+      <img src="visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png" alt="Transaction Time Segmentation">
+      <br>
+      <sub>Pola aktivitas transaksi berdasarkan periode waktu.</sub>
+    </td>
+  </tr>
+</table>
+
+Hasil analisis lanjutan memberikan perspektif tambahan mengenai konsentrasi pendapatan, kombinasi pembelian produk, distribusi nilai transaksi, serta waktu terjadinya aktivitas penjualan.
 
 ### 7. Data Dictionary
 
