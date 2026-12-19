@@ -1,5 +1,5 @@
 
-# AI Service – Kane Dimsum
+# AI Service - Kane Dimsum
 
 AI Service merupakan layanan berbasis **FastAPI** yang dikembangkan untuk mendukung aplikasi manajemen stok bahan baku Kane Dimsum. Layanan ini menjadi bagian dari proyek ASAH 2026 Capstone dan terintegrasi dengan backend Express melalui REST API.
 
@@ -46,7 +46,7 @@ Data yang digunakan berasal dari dataset penjualan, dataset klasifikasi intent, 
 
 | Sumber | Keterangan |
 |---|---|
-| `data/datasets/penjualan.csv` | Dataset transaksi penjualan yang digunakan untuk preprocessing dan forecasting. Berisi 3.531 baris dan 17 kolom, dengan periode transaksi Januari–Oktober 2026. |
+| `data/datasets/penjualan.csv` | Dataset transaksi penjualan yang digunakan untuk preprocessing dan forecasting. Berisi 3.531 baris dan 17 kolom, dengan periode transaksi Januari-Oktober 2026. |
 | `data/datasets/intent.csv` | Dataset pertanyaan berlabel untuk melatih model klasifikasi intent. Berisi 383 pertanyaan dengan 7 kategori intent. |
 | `data/datasets/uji_rag.csv` | Dataset pertanyaan dan kata kunci jawaban untuk pengujian retrieval. |
 | `data/datasets/uji_llm.csv` | Dataset pertanyaan untuk pengujian jawaban LLM, mencakup pertanyaan dalam dan luar konteks. |
@@ -281,7 +281,7 @@ Catatan: hasil forecasting merupakan estimasi penjualan harian agregat dalam sat
 
 ### 5.4. Evaluasi Model Forecasting
 
-Evaluasi forecasting dilakukan menggunakan metode rolling evaluation dengan periode pengujian Juli–Oktober 2026. Prediksi dievaluasi menggunakan horizon 7 hari untuk melihat kemampuan model dalam memperkirakan penjualan harian dan mingguan.
+Evaluasi forecasting dilakukan menggunakan metode rolling evaluation dengan periode pengujian Juli-Oktober 2026. Prediksi dievaluasi menggunakan horizon 7 hari untuk melihat kemampuan model dalam memperkirakan penjualan harian dan mingguan.
 
 Tiga model atau konfigurasi dibandingkan menggunakan metrik yang sama, yaitu Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), dan Weighted Absolute Percentage Error (WAPE).
 
@@ -289,7 +289,7 @@ Tiga model atau konfigurasi dibandingkan menggunakan metrik yang sama, yaitu Mea
 | ----- | ---------: | ----------: | -----------: | ------------: | ------------: |
 | Baseline (rata-rata 28 hari) | 43.47 | 50.56% | 188.01 | 237.29 | 31.24% |
 | Prophet | 46.16 | 53.69% | 214.66 | 285.64 | 35.67% |
-| **SARIMA `(0, 1, 2)(0, 0, 1, 7)`** | **44.28** | **51.50%** | **186.00** | **246.90** | **30.91%** |
+| **SARIMA** | **44.28** | **51.50%** | **186.00** | **246.90** | **30.91%** |
 
 **Alasan Pemilihan Model**
 
