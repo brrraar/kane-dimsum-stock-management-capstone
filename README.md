@@ -88,7 +88,7 @@ Setiap file Excel memiliki dua sheet utama:
 
 Dataset digunakan untuk proses data wrangling, analisis penjualan, pengembangan model forecasting, dan kebutuhan pengembangan AI Service.
 
-**Tautan Dataset:** [Google Drive - Dataset Penjualan Kane Dimsum](https://drive.google.com/drive/folders/1LhRJtECOqQUg1cuJSmK-3jVAH92jEQOW?hl=ID)
+**Tautan Dataset:** [Google Drive - Dataset Kane Dimsum](https://drive.google.com/drive/folders/1lwdSOjhZYf97oI7qCRuwWSbgFZjJADL0?usp=drive_link)
 
 Dataset merupakan data internal milik Kane Dimsum yang diperoleh untuk keperluan proyek ASAH 2026. Penggunaan dan distribusinya tetap memperhatikan izin serta kerahasiaan data dari pihak UMKM.
 
@@ -103,78 +103,23 @@ Sementara itu, tim Data Science mengolah dataset penjualan dan menghasilkan mode
 ### Diagram Arsitektur
 
 ```mermaid
-flowchart TB
-    U["Pengguna<br/>Pegawai / Owner"]
+flowchart TD
+    A[Pengguna] --> B[Frontend - React + Vite]
 
-    subgraph FRONTEND["Frontend - React + Vite"]
-        UI["Antarmuka Aplikasi"]
-        F1["Dashboard Stok"]
-        F2["Master Bahan Baku"]
-        F3["Stok Masuk, Keluar, dan Opname"]
-        F4["Riwayat dan Laporan"]
-        F5["Chatbot AI"]
-        F6["Prediksi Penjualan"]
-    end
+    B --> C[Backend - Node.js + Express]
+    B --> D[AI Service - Python + FastAPI]
 
-    subgraph BACKEND["Backend - Node.js + Express"]
-        API["REST API"]
-        AUTH["Authentication & Authorization"]
-        CTRL["Controller dan Business Logic"]
-        CHAT["Chat Integration"]
-        FC["Forecast Controller"]
-    end
+    C --> E[(MySQL Database)]
+    C --> F[Data Forecasting JSON]
 
-    DB[("MySQL Database<br/>Users, Materials, Batches,<br/>Stock Transactions, Opname")]
+    D --> G[Chatbot AI - RAG]
+    D --> H[Forecasting SARIMA]
 
-    subgraph AI["AI Service - Python + FastAPI"]
-        INTENT["Intent Classification<br/>TF-IDF + Linear SVM"]
-        RAG["RAG<br/>Sentence Transformers + ChromaDB"]
-        LLM["LLM Chatbot<br/>Gemini / OpenAI"]
-        GUARD["Intent & Prompt Guardrail"]
-        SARIMA["SARIMA Forecasting<br/>Prediksi Agregat 14 Hari"]
-    end
-
-    subgraph DS["Data Science"]
-        DATA["Dataset Penjualan POS"]
-        WRANGLE["Data Wrangling & EDA"]
-        RF["Random Forest Regressor"]
-        RESULT["Hasil Forecasting<br/>Per Produk<br/>Nov 2026 - Jan 2027"]
-    end
-
-    JSON["backend/data/forecasting_data.json"]
-
-    U --> UI
-    UI --> F1
-    UI --> F2
-    UI --> F3
-    UI --> F4
-    UI --> F5
-    UI --> F6
-
-    UI <-->|HTTP Request / Response| API
-    API --> AUTH
-    AUTH --> CTRL
-    CTRL <-->|Query dan Update| DB
-
-    CTRL --> CHAT
-    CHAT -->|Konteks stok, batch,<br/>riwayat, dan percakapan| INTENT
-    INTENT --> GUARD
-    GUARD --> RAG
-    RAG --> LLM
-    LLM --> CHAT
-    CHAT --> API
-
-    INTENT -.->|Pertanyaan di luar konteks| GUARD
-
-    DATA --> WRANGLE
-    WRANGLE --> RF
-    RF --> RESULT
-    RESULT --> JSON
-    JSON --> FC
-    FC --> API
-
-    SARIMA -.->|Forecasting agregat<br/>14 hari| AI
+    I[Dataset Penjualan POS] --> J[Data Preprocessing]
+    J --> K[Random Forest Regressor]
+    K --> F
 ```
+
 
 ### Penjelasan Alur Sistem
 
