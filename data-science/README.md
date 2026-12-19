@@ -358,9 +358,11 @@ Model terpilih memiliki hasil evaluasi:
 | RMSE | 31,64 |
 | R² | 0,45 |
 
-Nilai tersebut menunjukkan bahwa model mampu menangkap sebagian pola penjualan historis, tetapi hasil prediksi masih memiliki keterbatasan. Oleh karena itu, hasil forecasting digunakan sebagai estimasi dan bukan angka penjualan yang pasti.
+Model Random Forest dipilih karena menghasilkan performa terbaik dibandingkan model lainnya pada pengujian menggunakan data tanpa outlier. Model ini memperoleh nilai MAE sebesar 13,84 dan RMSE sebesar 31,64, yang menunjukkan tingkat kesalahan prediksi lebih rendah dibandingkan model pembanding. Selain itu, nilai R² sebesar 0,45 menunjukkan bahwa model mampu menjelaskan sebagian pola variasi penjualan berdasarkan data historis.
 
-### Load Model Random Forest
+Meskipun nilai R² belum terlalu tinggi, Random Forest tetap dipilih karena memberikan hasil prediksi yang lebih baik secara keseluruhan pada skenario pengujian tersebut. Model ini juga dapat digunakan untuk memprediksi penjualan setiap produk berdasarkan pola penjualan pada bulan-bulan sebelumnya. Dengan demikian, hasil forecasting dapat menjadi bahan pertimbangan dalam memperkirakan kebutuhan stok bahan baku, meskipun hasil prediksinya tetap bersifat estimasi dan bukan angka penjualan yang pasti.
+
+## 9. Load Model Random Forest
 
 Model Random Forest yang telah dilatih disimpan dalam format Pickle dan dapat dimuat kembali menggunakan Joblib tanpa harus mengulang proses training.
 
@@ -404,7 +406,7 @@ hasil = model.predict([[10, 12, 8, 10]])
 print("Hasil Prediksi:", hasil[0])   
 ```
 
-## 9. Forecasting dan Hasil Prediksi
+## 10. Forecasting dan Hasil Prediksi
 
 Model Random Forest Regressor yang telah dipilih digunakan untuk memperkirakan jumlah penjualan setiap produk selama tiga bulan mendatang.
 
