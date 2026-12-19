@@ -1,0 +1,489 @@
+
+# Data Science
+
+Data Science merupakan bagian dari pengembangan **Kane Dimsum Stock Management System** yang berfokus pada pengolahan, analisis, visualisasi, dan pemodelan data penjualan Kane Dimsum.
+
+Tahapan pekerjaan dilakukan untuk menghasilkan informasi yang dapat membantu UMKM memahami kondisi dan perkembangan penjualan, mengidentifikasi karakteristik produk, serta memperkirakan jumlah penjualan pada periode mendatang.
+
+Selain menghasilkan insight bisnis, bagian Data Science juga bertanggung jawab menyiapkan dataset yang telah dibersihkan, dokumentasi data, serta hasil analisis dan forecasting agar dapat dimanfaatkan oleh tim Full-Stack dan Next-Gen AI Engineer dalam pengembangan aplikasi.
+
+## Objectives
+
+Beberapa tujuan utama pengembangan Data Science pada proyek ini meliputi:
+
+- Mengidentifikasi permasalahan bisnis dan merumuskan pertanyaan bisnis berdasarkan kebutuhan Kane Dimsum.
+- Melakukan data wrangling untuk memastikan kualitas dan konsistensi dataset.
+- Melakukan Exploratory Data Analysis (EDA) untuk memahami karakteristik dan pola penjualan.
+- Menghasilkan visualisasi dan insight berdasarkan indikator bisnis yang relevan.
+- Melakukan analisis lanjutan untuk memperoleh informasi lebih mendalam mengenai karakteristik transaksi dan produk.
+- Mengembangkan model machine learning untuk melakukan forecasting jumlah penjualan produk.
+- Mengevaluasi dan membandingkan performa model untuk menentukan model yang digunakan.
+- Menyediakan dataset, model, dan hasil analisis agar dapat diintegrasikan dengan bagian aplikasi lainnya.
+
+## Technology Stack
+
+| Teknologi | Kegunaan |
+|---|---|
+| Python | Bahasa pemrograman untuk pengolahan dan analisis data. |
+| Pandas | Data manipulation, cleaning, dan aggregation. |
+| NumPy | Komputasi numerik dan pengolahan data. |
+| Matplotlib | Visualisasi data. |
+| Seaborn | Visualisasi statistik dan eksplorasi data. |
+| Plotly | Pembuatan visualisasi interaktif. |
+| Scikit-learn | Pengembangan, pelatihan, dan evaluasi model machine learning. |
+| Jupyter Notebook | Lingkungan pengembangan dan dokumentasi analisis data. |
+| Google Colab | Menjalankan notebook dan pengolahan dataset berbasis cloud. |
+| Joblib / Pickle | Penyimpanan dan pemuatan model machine learning. |
+
+## Project Workflow
+
+Pengembangan Data Science dilakukan melalui beberapa tahapan berikut:
+
+### 1. Business Understanding
+
+Tahap awal dilakukan dengan mengidentifikasi permasalahan Kane Dimsum bersama tim dan menentukan bagaimana data dapat dimanfaatkan untuk mendukung solusi yang dikembangkan.
+
+Salah satu permasalahan yang menjadi perhatian adalah kebutuhan untuk memahami perkembangan penjualan, performa produk, serta pola transaksi sebagai bahan pertimbangan dalam pengelolaan usaha.
+
+Berdasarkan kebutuhan tersebut, dirumuskan lima pertanyaan bisnis yang menjadi dasar analisis:
+
+**Pertanyaan 1:**
+
+Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual selama Januari–Oktober 2026?
+
+**Pertanyaan 2:**
+
+Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi?
+
+**Pertanyaan 3:**
+
+Bagaimana pola perkembangan omzet harian Kane Dimsum selama Januari–Oktober 2026?
+
+**Pertanyaan 4:**
+
+Bagaimana pola penjualan produk berdasarkan hari dalam seminggu selama Januari–Oktober 2026?
+
+**Pertanyaan 5:**
+
+Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan jumlah produk terjual selama Januari–Oktober 2026?
+
+Kelima pertanyaan tersebut digunakan sebagai dasar dalam menentukan proses pengolahan data, indikator analisis, dan jenis visualisasi yang dihasilkan.
+
+### 2. Data Collection
+
+Data yang digunakan dalam analisis diperoleh dari data penjualan Kane Dimsum selama periode Januari–Oktober 2026.
+
+Dataset mencakup informasi transaksi penjualan, nama produk, jumlah produk terjual, harga, diskon, subtotal, serta tanggal dan waktu transaksi.
+
+Data dikumpulkan dari file transaksi penjualan bulanan, kemudian digabungkan menjadi satu dataset untuk memudahkan proses pengolahan dan analisis.
+
+Selain data penjualan, repository juga menyediakan data pendukung berupa informasi bahan baku serta pembelian dan pengeluaran Kane Dimsum.
+
+**Sumber data:**
+
+- Dataset penjualan Januari–Oktober 2026.
+- Data bahan baku Kane Dimsum.
+- Data pembelian dan pengeluaran Kane Dimsum.
+
+### 3. Data Wrangling
+
+Data wrangling dilakukan untuk memastikan dataset memiliki struktur, tipe data, dan kualitas yang sesuai sebelum digunakan dalam proses analisis.
+
+Tahapan yang dilakukan meliputi:
+
+**Data Gathering**
+- Memuat dataset penjualan.
+- Menggabungkan data transaksi ke dalam satu dataset.
+- Memeriksa jumlah baris dan kolom.
+- Mengidentifikasi nama kolom dan rentang tanggal transaksi.
+
+**Data Assessing**
+- Memeriksa tipe data setiap kolom.
+- Memeriksa missing values.
+- Memeriksa duplikasi data.
+- Memeriksa nilai yang tidak valid.
+- Memeriksa konsistensi nama produk dan satuan.
+- Memeriksa kemungkinan outlier menggunakan metode Interquartile Range (IQR).
+- Memeriksa konsistensi perhitungan transaksi.
+
+**Data Cleaning**
+- Menyeragamkan penulisan nama produk dan satuan.
+- Mengonversi tipe data sesuai karakteristik masing-masing kolom.
+- Memperbaiki ketidaksesuaian perhitungan transaksi.
+- Menambahkan kolom turunan untuk kebutuhan analisis.
+- Melakukan identifikasi dan pemberian penanda outlier.
+
+Hasil akhir proses cleaning menghasilkan dataset dengan 3.531 baris dan 17 kolom tanpa missing values maupun duplikasi baris.
+
+Dataset hasil cleaning disimpan dalam:
+
+`dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv`
+
+### 4. Exploratory Data Analysis (EDA)
+
+Exploratory Data Analysis dilakukan untuk memahami karakteristik dataset dan menemukan pola penjualan Kane Dimsum.
+
+Analisis eksploratif mencakup:
+
+- Distribusi jumlah produk terjual.
+- Perkembangan penjualan berdasarkan waktu.
+- Perbandingan performa penjualan setiap produk.
+- Distribusi transaksi berdasarkan hari.
+- Distribusi transaksi berdasarkan periode waktu.
+- Pemeriksaan dan analisis outlier.
+- Analisis karakteristik nilai transaksi.
+
+Hasil EDA digunakan sebagai dasar untuk menentukan pendekatan analisis lanjutan dan kebutuhan feature engineering pada proses forecasting.
+
+### 5. Business Analysis dan Visualisasi
+
+Analisis dilakukan untuk menjawab lima pertanyaan bisnis yang telah dirumuskan sebelumnya.
+
+Hasil analisis disajikan dalam bentuk visualisasi agar informasi penjualan lebih mudah dipahami.
+
+#### Pertanyaan Bisnis 1
+
+**Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual selama Januari–Oktober 2026?**
+
+Analisis dilakukan dengan mengelompokkan data berdasarkan bulan untuk memperoleh total omzet, jumlah transaksi unik, dan jumlah produk terjual.
+
+Visualisasi digunakan untuk melihat perkembangan ketiga indikator tersebut selama periode pengamatan.
+
+![Analisis perkembangan omzet, transaksi, dan produk terjual](visualization/pertanyaan_bisnis/%5B1%5D%20Bagaimana%20perkembangan%20omzet%2C%20jumlah%20transaksi%2C%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
+
+#### Pertanyaan Bisnis 2
+
+**Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi?**
+
+Analisis dilakukan dengan mengelompokkan data berdasarkan nama produk untuk memperoleh total omzet, jumlah produk terjual, jumlah transaksi, serta persentase kontribusi omzet setiap produk.
+
+Hasilnya digunakan untuk mengidentifikasi produk yang memiliki kontribusi pendapatan terbesar dan produk dengan kuantitas penjualan tertinggi.
+
+![Analisis kontribusi omzet dan jumlah penjualan produk](visualization/pertanyaan_bisnis/%5B2%5D%20Produk%20apa%20yang%20memberikan%20kontribusi%20omzet%20terbesar%20dan%20memiliki%20jumlah%20penjualan%20tertinggi.png)
+
+#### Pertanyaan Bisnis 3
+
+**Bagaimana pola perkembangan omzet harian Kane Dimsum selama Januari–Oktober 2026?**
+
+Analisis dilakukan dengan mengagregasikan subtotal transaksi berdasarkan tanggal untuk mengetahui perubahan omzet dari hari ke hari.
+
+Visualisasi digunakan untuk mengidentifikasi fluktuasi omzet serta tanggal dengan aktivitas penjualan yang relatif tinggi maupun rendah.
+
+![Analisis perkembangan omzet harian](visualization/pertanyaan_bisnis/%5B3%5D%20Bagaimana%20pola%20perkembangan%20omzet%20harian%20Kane%20Dimsum%20selama%20Januari%E2%80%93Oktober%202026.png)
+
+#### Pertanyaan Bisnis 4
+
+**Bagaimana pola penjualan produk berdasarkan hari dalam seminggu selama Januari–Oktober 2026?**
+
+Analisis dilakukan dengan mengelompokkan data berdasarkan hari Senin hingga Minggu.
+
+Indikator yang digunakan meliputi total omzet, rata-rata omzet harian, jumlah transaksi, dan jumlah produk terjual.
+
+![Analisis pola penjualan berdasarkan hari](visualization/pertanyaan_bisnis/%5B4%5D%20Bagaimana%20pola%20penjualan%20produk%20berdasarkan%20hari%20dalam%20seminggu%20selama%20Januari%E2%80%93Oktober%202026.png)
+
+#### Pertanyaan Bisnis 5
+
+**Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan jumlah produk terjual selama Januari–Oktober 2026?**
+
+Analisis dilakukan dengan mengelompokkan produk berdasarkan kategori untuk mengetahui kontribusi masing-masing kategori terhadap total omzet dan kuantitas penjualan.
+
+Hasil analisis dapat digunakan untuk memahami kategori produk yang lebih dominan dalam menghasilkan omzet maupun jumlah penjualan.
+
+![Analisis kontribusi kategori produk](visualization/pertanyaan_bisnis/%5B5%5D%20Bagaimana%20kontribusi%20masing-masing%20kategori%20produk%20terhadap%20total%20omzet%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
+
+### 6. Analisis Lanjutan
+
+Selain analisis berdasarkan pertanyaan bisnis, dilakukan analisis lanjutan untuk memperoleh pemahaman yang lebih mendalam mengenai karakteristik transaksi dan perilaku penjualan.
+
+Beberapa metode analisis yang digunakan meliputi:
+
+**A. Pareto Analysis**
+
+Digunakan untuk mengidentifikasi konsentrasi kontribusi omzet berdasarkan produk dan mengetahui produk yang memberikan kontribusi terbesar terhadap keseluruhan pendapatan.
+
+![Pareto Analysis](visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png)
+
+**B. Market Basket Analysis**
+
+Digunakan untuk menganalisis kombinasi produk yang muncul dalam satu transaksi. Analisis ini membantu mengidentifikasi produk yang memiliki kecenderungan dibeli secara bersamaan.
+
+![Market Basket Analysis](visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png)
+
+**C. Segmentasi Nilai Transaksi**
+
+Menggunakan pendekatan binning untuk mengelompokkan transaksi berdasarkan nilai subtotal sehingga karakteristik transaksi dapat dianalisis berdasarkan kelompok nilai yang berbeda.
+
+![Segmentasi Nilai Transaksi](visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png)
+
+**D. Segmentasi Waktu Transaksi**
+
+Melakukan pengelompokan transaksi berdasarkan periode waktu, yaitu Dini Hari, Pagi, Siang, Sore, Malam, dan Larut Malam.
+
+Analisis ini digunakan untuk memahami perbedaan aktivitas transaksi dan kontribusi omzet pada setiap periode waktu.
+
+![Segmentasi Waktu Transaksi](visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png)
+
+Hasil analisis lanjutan memberikan informasi tambahan mengenai konsentrasi penjualan produk, kombinasi produk dalam transaksi, karakteristik nilai transaksi, serta pola aktivitas penjualan berdasarkan waktu.
+
+### 7. Data Dictionary
+
+Data dictionary disusun untuk memberikan penjelasan mengenai setiap kolom dalam dataset hasil cleaning sehingga dapat dipahami dan digunakan oleh anggota tim lainnya.
+
+Dataset utama: `dataset_penjualan_gabungan_sorted_clean.csv`
+
+| No. | Nama Kolom | Tipe Data | Keterangan |
+|---|---|---|---|
+| 1 | Id | String | Identitas detail data transaksi. |
+| 2 | Id Transaksi | String | Identitas transaksi penjualan. |
+| 3 | Nama Barang | String | Nama produk yang dijual. |
+| 4 | Qty | Integer | Jumlah produk yang terjual. |
+| 5 | Satuan | String | Satuan produk. |
+| 6 | Harga | Integer | Harga satuan produk. |
+| 7 | Total Harga | Integer | Total harga produk sebelum pengurangan diskon. |
+| 8 | Diskon | Integer | Nilai diskon transaksi produk. |
+| 9 | SubTotal | Integer | Nilai subtotal setelah memperhitungkan diskon. |
+| 10 | Tanggal Transaksi | Datetime | Tanggal dan waktu transaksi dilakukan. |
+| 11 | Waktu | String | Kategori periode waktu transaksi. |
+| 12 | Bulan | Integer | Nomor bulan transaksi (1–12). |
+| 13 | Hari | String | Nama hari transaksi. |
+| 14 | Nama_Bulan | String | Nama bulan transaksi. |
+| 15 | Hari_Ke | Integer | Nomor urutan hari dalam seminggu (0 = Senin hingga 6 = Minggu). |
+| 16 | Kategori Produk | String | Kategori produk berdasarkan karakteristik nama produk. |
+| 17 | is_Outlier | Integer | Penanda outlier, dengan 0 = bukan outlier dan 1 = outlier. |
+
+**Catatan:** Kolom `is_Outlier` digunakan untuk membedakan data transaksi normal dan data yang teridentifikasi sebagai outlier berdasarkan proses pemeriksaan menggunakan metode IQR.
+
+### 8. Forecasting Model Development
+
+Selain analisis deskriptif, dilakukan pengembangan model machine learning untuk memperkirakan jumlah penjualan produk Kane Dimsum pada periode mendatang.
+
+Model forecasting dikembangkan menggunakan pendekatan supervised learning dengan algoritma regresi.
+
+#### Dataset Preparation
+
+Dataset hasil cleaning digunakan sebagai sumber data utama untuk proses forecasting.
+
+Tahapan persiapan data meliputi:
+
+- Mengubah data transaksi menjadi agregasi penjualan bulanan berdasarkan nama produk.
+- Menghitung total kuantitas penjualan setiap produk pada setiap bulan.
+- Memisahkan data penjualan normal dan data outlier.
+- Mengisi periode bulanan yang tidak memiliki catatan penjualan dengan nilai 0.
+- Menyeleksi produk berdasarkan konsistensi aktivitas penjualan.
+
+Berdasarkan proses seleksi, terdapat 22 produk kandidat forecasting dengan minimal enam bulan aktif penjualan.
+
+#### Feature Engineering
+
+Feature engineering dilakukan untuk membentuk fitur berdasarkan riwayat penjualan setiap produk.
+
+Fitur yang digunakan meliputi:
+
+| Fitur | Keterangan |
+|---|---|
+| Lag_1 | Jumlah penjualan pada satu bulan sebelumnya. |
+| Lag_2 | Jumlah penjualan pada dua bulan sebelumnya. |
+| Lag_3 | Jumlah penjualan pada tiga bulan sebelumnya. |
+| MA_3 | Rata-rata jumlah penjualan selama tiga bulan sebelumnya. |
+
+Target model adalah jumlah penjualan produk pada periode yang diprediksi.
+
+#### Train-Test Split
+
+Pembagian dataset dilakukan berdasarkan urutan waktu untuk mempertahankan struktur data time series dan menghindari penggunaan informasi masa depan dalam proses training.
+
+- Training: April–Agustus 2026.
+- Testing: September–Oktober 2026.
+
+Pembagian diterapkan pada dua skenario dataset, yaitu dengan outlier dan tanpa outlier.
+
+#### Model Training
+
+Dua algoritma digunakan untuk membandingkan performa forecasting:
+
+1. **Linear Regression**
+
+   Digunakan sebagai model pembanding untuk mempelajari hubungan antara fitur historis penjualan dan jumlah penjualan produk.
+
+2. **Random Forest Regressor**
+
+   Digunakan untuk mempelajari pola penjualan melalui kombinasi beberapa decision tree dan menghasilkan prediksi berdasarkan hasil agregasi model.
+
+Random Forest menggunakan konfigurasi `n_estimators=50` dan `random_state=42` pada eksperimen yang didokumentasikan dalam notebook.
+
+### 9. Model Evaluation
+
+Evaluasi dilakukan menggunakan data testing untuk membandingkan hasil prediksi dengan nilai penjualan aktual.
+
+Metrik evaluasi yang digunakan:
+
+- **Mean Absolute Error (MAE):** Mengukur rata-rata selisih absolut antara nilai aktual dan prediksi. Semakin kecil nilainya, semakin baik.
+- **Root Mean Squared Error (RMSE):** Mengukur besarnya kesalahan prediksi dengan memberikan penalti lebih besar terhadap kesalahan yang tinggi. Semakin kecil nilainya, semakin baik.
+- **R-squared (R²):** Mengukur kemampuan model dalam menjelaskan variasi data aktual. Nilai yang lebih tinggi menunjukkan kemampuan penjelasan model yang lebih baik.
+
+#### Hasil Perbandingan Model
+
+**Skenario dengan Outlier**
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Linear Regression | 22,67 | 49,75 | 0,60 |
+| Random Forest | 26,04 | 58,94 | 0,44 |
+
+**Skenario tanpa Outlier**
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Linear Regression | 14,45 | 35,19 | 0,32 |
+| Random Forest | 13,84 | 31,64 | 0,45 |
+
+Berdasarkan hasil evaluasi, Random Forest Regressor pada skenario tanpa outlier dipilih sebagai model forecasting karena menghasilkan MAE dan RMSE yang lebih rendah serta R² yang lebih tinggi dibandingkan Linear Regression pada skenario yang sama.
+
+Model terpilih memiliki hasil evaluasi:
+
+- MAE: 13,84
+- RMSE: 31,64
+- R²: 0,45
+
+Nilai tersebut menunjukkan bahwa model mampu menangkap sebagian pola penjualan historis, tetapi hasil prediksi masih memiliki keterbatasan. Oleh karena itu, hasil forecasting digunakan sebagai estimasi dan bukan angka penjualan yang pasti.
+
+### 10. Forecasting dan Hasil Prediksi
+
+Model Random Forest Regressor yang telah dipilih digunakan untuk memperkirakan jumlah penjualan setiap produk selama tiga bulan mendatang.
+
+**Periode forecasting:**
+- November 2026
+- Desember 2026
+- Januari 2027
+
+Forecasting dilakukan secara bertahap menggunakan tiga bulan terakhir sebagai fitur awal.
+
+Pada setiap iterasi, hasil prediksi bulan sebelumnya digunakan sebagai bagian dari riwayat untuk membentuk fitur prediksi bulan berikutnya.
+
+Hasil forecasting mencakup:
+
+- Nama produk.
+- Periode prediksi.
+- Lag_1.
+- Lag_2.
+- Lag_3.
+- MA_3.
+- Prediksi penjualan.
+
+Terdapat 22 produk yang diprediksi dengan total 66 hasil prediksi untuk tiga periode tersebut.
+
+Hasil prediksi kemudian divisualisasikan untuk memperlihatkan perbandingan antara penjualan aktual dan estimasi penjualan pada periode mendatang.
+
+### 11. Model dan Hasil Export
+
+Model forecasting yang digunakan disimpan dalam format Pickle agar dapat dimanfaatkan kembali tanpa harus mengulang proses pelatihan model.
+
+File model:
+
+`models/DS_forecast_model_random_forest.pkl`
+
+Hasil forecasting juga disiapkan dalam format CSV dengan nama:
+
+`hasil_forecasting_kane_dimsum.csv`
+
+File hasil forecasting dapat digunakan sebagai data pendukung integrasi dengan aplikasi utama.
+
+**Integrasi dengan tim lain:**
+
+- Tim Full-Stack dapat menggunakan hasil forecasting untuk ditampilkan dalam halaman prediksi penjualan pada aplikasi web.
+- Tim Next-Gen AI Engineer dapat memanfaatkan dataset dan hasil analisis sebagai referensi untuk kebutuhan pengembangan layanan AI.
+- Dataset hasil cleaning dan data dictionary dapat digunakan sebagai acuan bersama agar interpretasi data tetap konsisten.
+
+## Menjalankan Data Science
+
+### 1. Persiapan
+
+Pastikan Python dan pip sudah terinstal pada perangkat.
+
+Disarankan menggunakan virtual environment agar dependency proyek terpisah dari instalasi Python utama.
+
+### 2. Instalasi Dependency
+
+Masuk ke direktori `data-science`:
+
+```bash
+cd data-science
+```
+
+Instal library yang dibutuhkan:
+
+```bash
+pip install pandas numpy matplotlib seaborn plotly scikit-learn jupyter ipywidgets openpyxl joblib
+```
+
+### 3. Menjalankan Notebook
+
+Notebook pengolahan data dan analisis penjualan:
+
+```bash
+jupyter notebook "notebook/Analisis Penjualan Kane Dimsum dan Data Wrangling.ipynb"
+```
+
+Notebook forecasting:
+
+```bash
+jupyter notebook "notebook/Model Forecasting Random Forrest.ipynb"
+```
+
+Kedua notebook juga dapat dijalankan melalui Google Colab dengan menyesuaikan akses dataset dan Google Drive sesuai konfigurasi pada notebook.
+
+**Catatan:** Notebook menggunakan beberapa fasilitas Google Colab, sehingga apabila dijalankan secara lokal, bagian pemuatan data dan proses download file perlu disesuaikan.
+
+## Struktur Direktori
+
+```text
+data-science/
+│
+├── dataset_kotor/
+│   ├── Bahan Baku Dimsum.xlsx
+│   ├── Pembelian dan Pengeluaran Kane Dimsum.xlsx
+│   ├── Penjualan Januari 2026.xlsx
+│   ├── Penjualan Februari 2026.xlsx
+│   ├── Penjualan Maret 2026.xlsx
+│   ├── Penjualan April 2026.xlsx
+│   ├── Penjualan Mei 2026.xlsx
+│   ├── Penjualan Juni 2026.xlsx
+│   ├── Penjualan Juli 2026.xlsx
+│   ├── Penjualan September 2026.xlsx
+│   └── Penjualan Oktober 2026.xlsx
+│
+├── dataset_cleaned/
+│   └── dataset_penjualan_gabungan_sorted_clean.csv
+│
+├── models/
+│   └── DS_forecast_model_random_forest.pkl
+│
+├── notebook/
+│   ├── Analisis Penjualan Kane Dimsum dan Data Wrangling.ipynb
+│   ├── Model Forecasting Random Forrest.ipynb
+│   └── README.md
+│
+├── visualization/
+│   ├── pertanyaan_bisnis/
+│   │   ├── [1] Perkembangan omzet dan penjualan.png
+│   │   ├── [2] Kontribusi omzet dan penjualan produk.png
+│   │   ├── [3] Pola omzet harian.png
+│   │   ├── [4] Pola penjualan berdasarkan hari.png
+│   │   └── [5] Kontribusi kategori produk.png
+│   │
+│   └── analisis_lanjutan/
+│       ├── Kombinasi Produk dalam Satu Transaksi dengan Market Basket Analysis.png
+│       ├── Konsetrasi Produk dengan Pareto Analisis.png
+│       ├── Manual Grouping Pola Segmen Transaksi Berdasarkan Waktu.png
+│       └── Segmentasi Nilai Transaksi Menggunakan Binning.png
+│
+└── README.md
+```
+
+## Project Status
+
+Pengolahan dan analisis data penjualan telah dilakukan untuk periode Januari–Oktober 2026. Dataset hasil cleaning, visualisasi pertanyaan bisnis, analisis lanjutan, serta pengembangan dan evaluasi model forecasting telah disiapkan.
+
+Model Random Forest Regressor pada skenario tanpa outlier telah dipilih dan digunakan untuk menghasilkan estimasi penjualan November 2026 hingga Januari 2027.
+
+Hasil pengolahan data dan forecasting selanjutnya digunakan sebagai pendukung pengembangan fitur analisis dan prediksi penjualan pada Kane Dimsum Stock Management System.
