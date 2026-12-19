@@ -3,7 +3,7 @@ import { FiFileText, FiGrid } from "react-icons/fi";
 import api from "../../../services/api";
 
 import MovementChart from "./LaporanStokChart";
-import { exportReportPDF, exportReportExcel } from "./laporanStokExport";
+import { exportReportPDF, exportReportExcel } from "./LaporanStokExport";
 
 const monthOptions = [
   "Januari",
