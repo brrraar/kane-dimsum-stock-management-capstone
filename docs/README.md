@@ -18,6 +18,13 @@ Dokumentasi pada folder ini memiliki beberapa tujuan utama, yaitu:
 
 - Menjadi referensi bersama bagi tim pengembang dan pihak UMKM selama proses pengembangan maupun penggunaan sistem.
 
+## Table of Contents
+
+- [Objectives](#objectives)
+- [Documentation Overview](#documentation-overview)
+- [Struktur Direktori](#struktur-direktori)
+- [Project Status](#project-status)
+
 ## Documentation Overview
 
 Folder ini menyediakan beberapa dokumen utama dengan fungsi sebagai berikut:
@@ -42,7 +49,7 @@ Informasi yang didokumentasikan meliputi:
 
 Dokumentasi ini digunakan sebagai referensi bagi tim pengembang dalam memahami endpoint dan komunikasi antar layanan aplikasi.
 
-Dokumen: API Kane Dimsum App
+Dokumen: [API Documentations](https://github.com/brrraar/kane-dimsum-stock-management-capstone/blob/master/docs/API_KANE_DIMSUM_APP.pdf) 
 
 ###  Figma Prototype Design
 
