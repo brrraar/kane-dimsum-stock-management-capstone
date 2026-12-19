@@ -17,13 +17,9 @@ Dokumen yang tersedia ditujukan bagi anggota tim pengembang, pihak UMKM Kane Dim
 Dokumentasi pada folder ini memiliki beberapa tujuan utama, yaitu:
 
 - Menyediakan dokumentasi API sebagai acuan komunikasi antara frontend, backend, dan layanan AI.
-
 - Mendokumentasikan rancangan antarmuka aplikasi melalui desain dan prototipe Figma.
-
 - Menjelaskan struktur, atribut, tipe data, dan deskripsi dataset yang digunakan dalam proyek.
-
 - Menyediakan panduan penggunaan aplikasi untuk membantu pengguna memahami setiap fitur yang tersedia.
-
 - Menjadi referensi bersama bagi tim pengembang dan pihak UMKM selama proses pengembangan maupun penggunaan sistem.
 
 
@@ -72,15 +68,10 @@ Dokumen ini berisi kamus data yang digunakan dalam proyek Kane Dimsum Stock Mana
 Informasi yang tersedia meliputi:
 
 - Latar belakang dan sumber dataset.
-
 - Deskripsi dataset dan karakteristik data.
-
 - Nama atribut atau kolom.
-
 - Tipe data setiap atribut.
-
 - Deskripsi dan keterangan masing-masing kolom.
-
 - Informasi pendukung untuk memahami penggunaan dataset.
 
 Dokumen ini menjadi acuan bagi tim Data Science, Full-Stack Development, dan Next-Gen AI Engineer dalam memahami struktur serta penggunaan data agar proses integrasi antarbagian tetap konsisten.
@@ -98,25 +89,15 @@ Panduan dilengkapi dengan penjelasan langkah-langkah penggunaan serta tangkapan 
 Materi yang dibahas meliputi:
 
 - Login dan Logout: Proses masuk dan keluar dari aplikasi.
-
 - Dashboard Pemantauan Stok Bahan Baku: Melihat ringkasan dan kondisi persediaan.
-
 - Master Data Bahan Baku: Menambahkan, mengubah, dan mengelola data bahan baku.
-
 - Persediaan Bahan Baku: Memantau jumlah dan kondisi stok.
-
 - Stok Masuk: Mencatat penerimaan bahan baku.
-
 - Stok Keluar: Mencatat pengeluaran bahan baku.
-
 - Stok Opname: Melakukan pemeriksaan dan penyesuaian stok fisik.
-
 - Riwayat Stok: Melihat riwayat pergerakan persediaan.
-
 - Laporan Stok: Melihat dan mengekspor laporan persediaan.
-
 - Chatbot AI: Menggunakan chatbot untuk memperoleh informasi terkait Kane Dimsum.
-
 - Prediksi Penjualan: Melihat hasil forecasting dan visualisasi prediksi penjualan.
 
 Dokumen ini ditujukan bagi pemilik usaha maupun pegawai Kane Dimsum sebagai panduan dalam mengoperasikan sistem untuk mendukung kegiatan pengelolaan persediaan sehari-hari.
