@@ -370,13 +370,23 @@ Model Random Forest yang telah dilatih disimpan dalam format Pickle dan dapat di
 
 **Download model:** [DS_forecast_model_random_forest.pkl](https://drive.google.com/file/d/1FHqgZAshGBvc5hXU_rKjI3gVXyxwSOcY/view?usp=sharing)
 
-**Persiapan library:**
+### Persiapan
 
-```bash
-pip install gdown joblib scikit-learn
-```
+    python -m venv .venv
+    .venv\Scripts\activate          # Windows
+    source .venv/bin/activate       # Mac/Linux
+    pip install -r requirements.txt
 
-**Contoh kode untuk mengunduh dan memuat model:**
+#### Forecasting Penjualan per Produk 3 Bulan Kedepan Periode November 2026 - Januari 2027 (Random Forest Regressor)
+
+`RandomForestRegressor(n_estimators=50, random_state=42)`. Fitur inputnya:
+
+| Fitur | Arti |
+|-------|------|
+| `Lag_1` | Penjualan 1 hari sebelumnya |
+| `Lag_2` | Penjualan 2 hari sebelumnya |
+| `Lag_3` | Penjualan 3 hari sebelumnya |
+| `MA_3` | Rata-rata penjualan 3 hari terakhir |
 
 ```python
 import gdown
@@ -384,39 +394,15 @@ import joblib
 
 FILE = "DS_forecast_model_random_forest.pkl"
 
-gdown.download(
-    id="1FHqgZAshGBvc5hXU_rKjI3gVXyxwSOcY",
-    output=FILE,
-    quiet=False
-)
+gdown.download(id="1FHqgZAshGBvc5hXU_rKjI3gVXyxwSOcY", output=FILE, quiet=False)
 
 model = joblib.load(FILE)
+print(model)   # RandomForestRegressor(n_estimators=50, random_state=42)
 
-print("Model berhasil di-load!")
-print(model)
+# urutan input: Lag_1, Lag_2, Lag_3, MA_3
+hasil = model.predict([[10, 12, 8, 10]])
+print("Hasil Prediksi:", hasil[0])   
 ```
-
-**Fitur input model:**
-
-| Fitur | Arti |
-|---|---|
-| `Lag_1` | Jumlah penjualan satu bulan sebelumnya. |
-| `Lag_2` | Jumlah penjualan dua bulan sebelumnya. |
-| `Lag_3` | Jumlah penjualan tiga bulan sebelumnya. |
-| `MA_3` | Rata-rata penjualan selama tiga bulan sebelumnya. |
-
-**Contoh penggunaan model:**
-
-```python
-# Urutan input: Lag_1, Lag_2, Lag_3, MA_3
-data_input = [[10, 12, 8, 10]]
-
-hasil = model.predict(data_input)
-
-print("Hasil Prediksi:", hasil[0])
-```
-
-Contoh tersebut hanya menunjukkan cara menggunakan model dengan empat fitur input. Untuk memperoleh hasil forecasting sebenarnya, input harus berasal dari riwayat penjualan bulanan masing-masing produk dengan urutan fitur yang sesuai saat model dilatih.
 
 ## 9. Forecasting dan Hasil Prediksi
 
@@ -479,60 +465,6 @@ Berikut merupakan kumpulan file dan hasil pekerjaan yang disiapkan dalam reposit
 | Visualisasi Business Analysis | [pertanyaan_bisnis](visualization/pertanyaan_bisnis/) |
 | Visualisasi Advanced Analysis | [analisis_lanjutan](visualization/analisis_lanjutan/) |
 | Data Dictionary | [Lihat Data Dictionary](#6-data-dictionary) |
-
-## Menjalankan Data Science
-
-### 1. Persiapan
-
-Pastikan Python dan pip sudah terinstal pada perangkat.
-
-Disarankan menggunakan virtual environment agar dependency proyek terpisah dari instalasi Python utama.
-
-**Windows:**
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-**Mac / Linux:**
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-### 2. Instalasi Dependency
-
-Masuk ke direktori `data-science`:
-
-```bash
-cd data-science
-```
-
-Instal library yang dibutuhkan:
-
-```bash
-pip install pandas numpy matplotlib seaborn plotly scikit-learn jupyter ipywidgets openpyxl joblib gdown
-```
-
-### 3. Menjalankan Notebook
-
-Notebook pengolahan data dan analisis penjualan:
-
-```bash
-jupyter notebook "notebook/Analisis Penjualan Kane Dimsum dan Data Wrangling.ipynb"
-```
-
-Notebook forecasting:
-
-```bash
-jupyter notebook "notebook/Model Forecasting Random Forrest.ipynb"
-```
-
-Kedua notebook juga dapat dijalankan melalui Google Colab dengan menyesuaikan akses dataset dan Google Drive sesuai konfigurasi pada notebook.
-
-**Catatan:** Notebook menggunakan beberapa fasilitas Google Colab, sehingga apabila dijalankan secara lokal, bagian pemuatan data dan proses download file perlu disesuaikan.
 
 ## Struktur Direktori
 
