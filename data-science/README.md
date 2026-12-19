@@ -39,7 +39,6 @@ Beberapa tujuan utama pengembangan Data Science pada proyek ini meliputi:
 
 Pengembangan Data Science dilakukan melalui beberapa tahapan berikut:
 
-
 ### 1. Business Understanding
 
 Tahap awal dilakukan dengan mengidentifikasi permasalahan Kane Dimsum bersama tim dan menentukan bagaimana data dapat dimanfaatkan untuk mendukung solusi yang dikembangkan.
@@ -72,7 +71,7 @@ Selain data penjualan, repository juga menyediakan data pendukung berupa informa
 
 - Dataset penjualan Januari–Oktober 2026.
 - Data bahan baku Kane Dimsum.
-
+- Data pembelian dan pengeluaran Kane Dimsum.
 
 ### 3. Data Wrangling
 
@@ -81,12 +80,14 @@ Data wrangling dilakukan untuk memastikan dataset memiliki struktur, tipe data, 
 Tahapan yang dilakukan meliputi:
 
 **Data Gathering**
+
 - Memuat dataset penjualan.
 - Menggabungkan data transaksi ke dalam satu dataset.
 - Memeriksa jumlah baris dan kolom.
 - Mengidentifikasi nama kolom dan rentang tanggal transaksi.
 
 **Data Assessing**
+
 - Memeriksa tipe data setiap kolom.
 - Memeriksa missing values.
 - Memeriksa duplikasi data.
@@ -96,17 +97,16 @@ Tahapan yang dilakukan meliputi:
 - Memeriksa konsistensi perhitungan transaksi.
 
 **Data Cleaning**
+
 - Menyeragamkan penulisan nama produk dan satuan.
 - Mengonversi tipe data sesuai karakteristik masing-masing kolom.
 - Memperbaiki ketidaksesuaian perhitungan transaksi.
 - Menambahkan kolom turunan untuk kebutuhan analisis.
 - Melakukan identifikasi dan pemberian penanda outlier.
 
-Hasil akhir proses cleaning menghasilkan dataset dengan 3.531 baris dan 17 kolom tanpa missing values maupun duplikasi baris.
+Hasil akhir proses cleaning menghasilkan dataset dengan **3.531 baris dan 17 kolom** tanpa missing values maupun duplikasi baris.
 
-Dataset hasil cleaning disimpan dalam:
-
-`dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv`
+Dataset hasil cleaning disimpan dalam [dataset_penjualan_gabungan_sorted_clean.csv](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv).
 
 ### 4. Exploratory Data Analysis (EDA)
 
@@ -123,6 +123,8 @@ Analisis eksploratif mencakup:
 - Analisis karakteristik nilai transaksi.
 
 Hasil EDA digunakan sebagai dasar untuk menentukan pendekatan analisis lanjutan dan kebutuhan feature engineering pada proses forecasting.
+
+Notebook pengolahan data dan EDA dapat dilihat pada [Analisis Penjualan Kane Dimsum dan Data Wrangling.ipynb](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb).
 
 ## 5. Business Analysis dan Visualisasi
 
@@ -185,48 +187,58 @@ Selain analisis utama, dilakukan analisis lanjutan untuk mengeksplorasi karakter
 
 **Advanced Analysis Visualization**
 
+Visualisasi berikut menampilkan hasil eksplorasi lanjutan terhadap pola transaksi dan karakteristik penjualan.
+
 <table>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <strong>01. Pareto Analysis</strong>
+      <br><br>
+      <a href="visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png">
+        <img src="visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png" alt="Pareto Analysis" width="100%">
+      </a>
       <br>
-      <img src="visualization/analisis_lanjutan/Konsetrasi%20Produk%20dengan%20Pareto%20Analisis.png" alt="Pareto Analysis">
-      <br>
-      <sub>Konsentrasi kontribusi omzet berdasarkan produk.</sub>
+      <sub>Identifikasi konsentrasi kontribusi omzet berdasarkan produk.</sub>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <strong>02. Market Basket Analysis</strong>
+      <br><br>
+      <a href="visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png">
+        <img src="visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png" alt="Market Basket Analysis" width="100%">
+      </a>
       <br>
-      <img src="visualization/analisis_lanjutan/Kombinasi%20Produk%20dalam%20Satu%20Transaksi%20dengan%20Market%20Basket%20Analysis.png" alt="Market Basket Analysis">
-      <br>
-      <sub>Kombinasi produk dalam satu transaksi.</sub>
+      <sub>Identifikasi kombinasi produk yang dibeli dalam satu transaksi.</sub>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <strong>03. Transaction Value Segmentation</strong>
+      <br><br>
+      <a href="visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png">
+        <img src="visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png" alt="Transaction Value Segmentation" width="100%">
+      </a>
       <br>
-      <img src="visualization/analisis_lanjutan/Segmentasi%20Nilai%20Transaksi%20Menggunakan%20Binning.png" alt="Transaction Value Segmentation">
-      <br>
-      <sub>Distribusi transaksi berdasarkan nilai subtotal.</sub>
+      <sub>Pengelompokan transaksi berdasarkan nilai subtotal.</sub>
     </td>
-    <td width="50%" align="center">
+    <td width="50%" align="center" valign="top">
       <strong>04. Transaction Time Segmentation</strong>
+      <br><br>
+      <a href="visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png">
+        <img src="visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png" alt="Transaction Time Segmentation" width="100%">
+      </a>
       <br>
-      <img src="visualization/analisis_lanjutan/Manual%20Grouping%20Pola%20Segmen%20Transaksi%20Berdasarkan%20Waktu.png" alt="Transaction Time Segmentation">
-      <br>
-      <sub>Pola aktivitas transaksi berdasarkan periode waktu.</sub>
+      <sub>Pengelompokan aktivitas transaksi berdasarkan periode waktu.</sub>
     </td>
   </tr>
 </table>
 
 Hasil analisis lanjutan memberikan perspektif tambahan mengenai konsentrasi pendapatan, kombinasi pembelian produk, distribusi nilai transaksi, serta waktu terjadinya aktivitas penjualan.
 
-### 7. Data Dictionary
+## 6. Data Dictionary
 
 Data dictionary disusun untuk memberikan penjelasan mengenai setiap kolom dalam dataset hasil cleaning sehingga dapat dipahami dan digunakan oleh anggota tim lainnya.
 
-Dataset utama: `dataset_penjualan_gabungan_sorted_clean.csv`
+Dataset utama: [dataset_penjualan_gabungan_sorted_clean.csv](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv).
 
 | No. | Nama Kolom | Tipe Data | Keterangan |
 |---|---|---|---|
@@ -250,13 +262,13 @@ Dataset utama: `dataset_penjualan_gabungan_sorted_clean.csv`
 
 **Catatan:** Kolom `is_Outlier` digunakan untuk membedakan data transaksi normal dan data yang teridentifikasi sebagai outlier berdasarkan proses pemeriksaan menggunakan metode IQR.
 
-### 8. Forecasting Model Development
+## 7. Forecasting Model Development
 
-Selain analisis deskriptif, dilakukan pengembangan model machine learning untuk memperkirakan jumlah penjualan produk Kane Dimsum Selama 3 bulan kedepan.
+Selain analisis deskriptif, dilakukan pengembangan model machine learning untuk memperkirakan jumlah penjualan produk Kane Dimsum selama tiga bulan ke depan.
 
 Model forecasting dikembangkan menggunakan pendekatan supervised learning dengan algoritma regresi.
 
-#### Dataset Preparation
+### Dataset Preparation
 
 Dataset hasil cleaning digunakan sebagai sumber data utama untuk proses forecasting.
 
@@ -268,9 +280,9 @@ Tahapan persiapan data meliputi:
 - Mengisi periode bulanan yang tidak memiliki catatan penjualan dengan nilai 0.
 - Menyeleksi produk berdasarkan konsistensi aktivitas penjualan.
 
-Berdasarkan proses seleksi, terdapat 22 produk kandidat forecasting dengan minimal enam bulan aktif penjualan.
+Berdasarkan proses seleksi, terdapat **22 produk kandidat forecasting** dengan minimal enam bulan aktif penjualan.
 
-#### Feature Engineering
+### Feature Engineering
 
 Feature engineering dilakukan untuk membentuk fitur berdasarkan riwayat penjualan setiap produk.
 
@@ -285,16 +297,16 @@ Fitur yang digunakan meliputi:
 
 Target model adalah jumlah penjualan produk pada periode yang diprediksi.
 
-#### Train-Test Split
+### Train-Test Split
 
 Pembagian dataset dilakukan berdasarkan urutan waktu untuk mempertahankan struktur data time series dan menghindari penggunaan informasi masa depan dalam proses training.
 
-- Training: April–Agustus 2026.
-- Testing: September–Oktober 2026.
+- **Training:** Periode data hingga Agustus 2026.
+- **Testing:** September–Oktober 2026.
 
 Pembagian diterapkan pada dua skenario dataset, yaitu dengan outlier dan tanpa outlier.
 
-#### Model Training
+### Model Training
 
 Dua algoritma digunakan untuk membandingkan performa forecasting:
 
@@ -308,7 +320,9 @@ Dua algoritma digunakan untuk membandingkan performa forecasting:
 
 Random Forest menggunakan konfigurasi `n_estimators=50` dan `random_state=42` pada eksperimen yang didokumentasikan dalam notebook.
 
-### 9. Model Evaluation
+Notebook forecasting dapat dilihat pada [Model Forecasting Random Forrest.ipynb](notebook/Model%20Forecasting%20Random%20Forrest.ipynb).
+
+## 8. Model Evaluation
 
 Evaluasi dilakukan menggunakan data testing untuk membandingkan hasil prediksi dengan nilai penjualan aktual.
 
@@ -318,7 +332,7 @@ Metrik evaluasi yang digunakan:
 - **Root Mean Squared Error (RMSE):** Mengukur besarnya kesalahan prediksi dengan memberikan penalti lebih besar terhadap kesalahan yang tinggi. Semakin kecil nilainya, semakin baik.
 - **R-squared (R²):** Mengukur kemampuan model dalam menjelaskan variasi data aktual. Nilai yang lebih tinggi menunjukkan kemampuan penjelasan model yang lebih baik.
 
-#### Hasil Perbandingan Model
+### Hasil Perbandingan Model
 
 **Skenario dengan Outlier**
 
@@ -334,21 +348,82 @@ Metrik evaluasi yang digunakan:
 | Linear Regression | 14,45 | 35,19 | 0,32 |
 | Random Forest | 13,84 | 31,64 | 0,45 |
 
-Berdasarkan hasil evaluasi, Random Forest Regressor pada skenario tanpa outlier dipilih sebagai model forecasting karena menghasilkan MAE dan RMSE yang lebih rendah serta R² yang lebih tinggi dibandingkan Linear Regression pada skenario yang sama.
+Berdasarkan hasil evaluasi, **Random Forest Regressor pada skenario tanpa outlier** dipilih sebagai model forecasting karena menghasilkan MAE dan RMSE yang lebih rendah serta R² yang lebih tinggi dibandingkan Linear Regression pada skenario yang sama.
 
 Model terpilih memiliki hasil evaluasi:
 
-- MAE: 13,84
-- RMSE: 31,64
-- R²: 0,45
+| Metrik | Hasil |
+|---|---:|
+| MAE | 13,84 |
+| RMSE | 31,64 |
+| R² | 0,45 |
 
 Nilai tersebut menunjukkan bahwa model mampu menangkap sebagian pola penjualan historis, tetapi hasil prediksi masih memiliki keterbatasan. Oleh karena itu, hasil forecasting digunakan sebagai estimasi dan bukan angka penjualan yang pasti.
 
-### 10. Forecasting dan Hasil Prediksi
+### Load Model Random Forest
+
+Model Random Forest yang telah dilatih disimpan dalam format Pickle dan dapat dimuat kembali menggunakan Joblib tanpa harus mengulang proses training.
+
+**Model:** Random Forest Regressor
+
+**Konfigurasi:** `RandomForestRegressor(n_estimators=50, random_state=42)`
+
+**Download model:** [DS_forecast_model_random_forest.pkl](https://drive.google.com/file/d/1FHqgZAshGBvc5hXU_rKjI3gVXyxwSOcY/view?usp=sharing)
+
+**Persiapan library:**
+
+```bash
+pip install gdown joblib scikit-learn
+```
+
+**Contoh kode untuk mengunduh dan memuat model:**
+
+```python
+import gdown
+import joblib
+
+FILE = "DS_forecast_model_random_forest.pkl"
+
+gdown.download(
+    id="1FHqgZAshGBvc5hXU_rKjI3gVXyxwSOcY",
+    output=FILE,
+    quiet=False
+)
+
+model = joblib.load(FILE)
+
+print("Model berhasil di-load!")
+print(model)
+```
+
+**Fitur input model:**
+
+| Fitur | Arti |
+|---|---|
+| `Lag_1` | Jumlah penjualan satu bulan sebelumnya. |
+| `Lag_2` | Jumlah penjualan dua bulan sebelumnya. |
+| `Lag_3` | Jumlah penjualan tiga bulan sebelumnya. |
+| `MA_3` | Rata-rata penjualan selama tiga bulan sebelumnya. |
+
+**Contoh penggunaan model:**
+
+```python
+# Urutan input: Lag_1, Lag_2, Lag_3, MA_3
+data_input = [[10, 12, 8, 10]]
+
+hasil = model.predict(data_input)
+
+print("Hasil Prediksi:", hasil[0])
+```
+
+Contoh tersebut hanya menunjukkan cara menggunakan model dengan empat fitur input. Untuk memperoleh hasil forecasting sebenarnya, input harus berasal dari riwayat penjualan bulanan masing-masing produk dengan urutan fitur yang sesuai saat model dilatih.
+
+## 9. Forecasting dan Hasil Prediksi
 
 Model Random Forest Regressor yang telah dipilih digunakan untuk memperkirakan jumlah penjualan setiap produk selama tiga bulan mendatang.
 
 **Periode forecasting:**
+
 - November 2026
 - Desember 2026
 - Januari 2027
@@ -367,43 +442,43 @@ Hasil forecasting mencakup:
 - MA_3.
 - Prediksi penjualan.
 
-Terdapat 22 produk yang diprediksi dengan total 66 hasil prediksi untuk tiga periode tersebut.
+Terdapat **22 produk** yang diprediksi dengan total **66 hasil prediksi** untuk tiga periode tersebut.
 
 Hasil prediksi kemudian divisualisasikan untuk memperlihatkan perbandingan antara penjualan aktual dan estimasi penjualan pada periode mendatang.
 
-### 11. Model dan Hasil Export
+## 10. Model dan Hasil Export
 
 Model forecasting yang digunakan disimpan dalam format Pickle agar dapat dimanfaatkan kembali tanpa harus mengulang proses pelatihan model.
 
-File model:
+**File model:** [DS_forecast_model_random_forest.pkl](models/DS_forecast_model_random_forest.pkl)
 
-`models/DS_forecast_model_random_forest.pkl`
-
-Hasil forecasting juga disiapkan dalam format CSV dengan nama:
-
-`hasil_forecasting_kane_dimsum.csv`
+Hasil forecasting juga disiapkan dalam format CSV dengan nama `hasil_forecasting_kane_dimsum.csv`.
 
 File hasil forecasting dapat digunakan sebagai data pendukung integrasi dengan aplikasi utama.
-
 
 ## Integrasi dengan Tim Lain
 
 Hasil pengolahan dan pemodelan data pada bagian Data Science disiapkan agar dapat dimanfaatkan oleh bagian lain dalam pengembangan Kane Dimsum Stock Management System.
 
-| Tim | Data / Artefak | Pemanfaatan |
+| Tim | Artefak yang Digunakan | Bentuk Pemanfaatan |
 |---|---|---|
-| **Full-Stack Development** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv) dan [Model Forecasting](models/DS_forecast_model_random_forest.pkl) | Mengintegrasikan hasil forecasting ke dalam aplikasi, sehingga informasi estimasi penjualan dapat ditampilkan melalui halaman prediksi. |
-| **Next-Gen AI Engineer** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv), [Notebook Analisis](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb), dan hasil analisis | Menyediakan data terstruktur dan informasi bisnis sebagai referensi dalam pengembangan layanan AI, termasuk pemanfaatan informasi penjualan dan produk. |
-| **Seluruh Tim** | Data Dictionary, dokumentasi, dan hasil analisis | Menjadi acuan bersama dalam memahami struktur dataset, nama kolom, serta interpretasi informasi yang dihasilkan agar proses integrasi antarbagian tetap konsisten. |
+| **Full-Stack Development** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv), [Model Random Forest](models/DS_forecast_model_random_forest.pkl), dan hasil forecasting. | Memanfaatkan data dan model forecasting untuk mendukung pengembangan fitur prediksi penjualan serta menampilkan estimasi penjualan produk pada aplikasi web. |
+| **Next-Gen AI Engineer** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv), [Notebook Data Wrangling dan EDA](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb), serta hasil analisis bisnis. | Menggunakan dataset terstruktur dan insight bisnis sebagai referensi dalam pengembangan layanan AI yang membutuhkan informasi terkait produk dan penjualan. |
+| **Seluruh Tim** | [Data Dictionary](#6-data-dictionary), dokumentasi, dan hasil analisis. | Menjadi acuan bersama untuk memahami struktur dataset, definisi kolom, dan interpretasi informasi sehingga pertukaran data antarbagian tetap konsisten. |
 
-**Artefak Data Science yang disiapkan:**
+### Artefak Data Science
 
-- [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv)
-- [Notebook Data Wrangling dan EDA](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb)
-- [Notebook Forecasting](notebook/Model%20Forecasting%20Random%20Forrest.ipynb)
-- [Model Random Forest](models/DS_forecast_model_random_forest.pkl)
-- [Visualisasi Business Analysis](visualization/pertanyaan_bisnis/)
-- [Visualisasi Advanced Analysis](visualization/analisis_lanjutan/)
+Berikut merupakan kumpulan file dan hasil pekerjaan yang disiapkan dalam repository:
+
+| Artefak | File / Direktori |
+|---|---|
+| Dataset hasil cleaning | [dataset_penjualan_gabungan_sorted_clean.csv](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv) |
+| Notebook Data Wrangling dan EDA | [Analisis Penjualan Kane Dimsum dan Data Wrangling.ipynb](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb) |
+| Notebook Forecasting | [Model Forecasting Random Forrest.ipynb](notebook/Model%20Forecasting%20Random%20Forrest.ipynb) |
+| Model Random Forest | [DS_forecast_model_random_forest.pkl](models/DS_forecast_model_random_forest.pkl) |
+| Visualisasi Business Analysis | [pertanyaan_bisnis](visualization/pertanyaan_bisnis/) |
+| Visualisasi Advanced Analysis | [analisis_lanjutan](visualization/analisis_lanjutan/) |
+| Data Dictionary | [Lihat Data Dictionary](#6-data-dictionary) |
 
 ## Menjalankan Data Science
 
@@ -412,6 +487,20 @@ Hasil pengolahan dan pemodelan data pada bagian Data Science disiapkan agar dapa
 Pastikan Python dan pip sudah terinstal pada perangkat.
 
 Disarankan menggunakan virtual environment agar dependency proyek terpisah dari instalasi Python utama.
+
+**Windows:**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**Mac / Linux:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
 
 ### 2. Instalasi Dependency
 
@@ -424,7 +513,7 @@ cd data-science
 Instal library yang dibutuhkan:
 
 ```bash
-pip install pandas numpy matplotlib seaborn plotly scikit-learn jupyter ipywidgets openpyxl joblib
+pip install pandas numpy matplotlib seaborn plotly scikit-learn jupyter ipywidgets openpyxl joblib gdown
 ```
 
 ### 3. Menjalankan Notebook
@@ -476,11 +565,11 @@ data-science/
 │
 ├── visualization/
 │   ├── pertanyaan_bisnis/
-│   │   ├── [1] Perkembangan omzet dan penjualan.png
-│   │   ├── [2] Kontribusi omzet dan penjualan produk.png
-│   │   ├── [3] Pola omzet harian.png
-│   │   ├── [4] Pola penjualan berdasarkan hari.png
-│   │   └── [5] Kontribusi kategori produk.png
+│   │   ├── [1] Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual selama Januari–Oktober 2026.png
+│   │   ├── [2] Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi.png
+│   │   ├── [3] Bagaimana pola perkembangan omzet harian Kane Dimsum selama Januari–Oktober 2026.png
+│   │   ├── [4] Bagaimana pola penjualan produk berdasarkan hari dalam seminggu selama Januari–Oktober 2026.png
+│   │   └── [5] Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan jumlah produk terjual selama Januari–Oktober 2026.png
 │   │
 │   └── analisis_lanjutan/
 │       ├── Kombinasi Produk dalam Satu Transaksi dengan Market Basket Analysis.png
