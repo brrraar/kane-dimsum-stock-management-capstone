@@ -84,7 +84,7 @@ Informasi yang tersedia meliputi:
 
 Dokumen ini menjadi acuan bagi tim Data Science, Full-Stack Development, dan Next-Gen AI Engineer dalam memahami struktur serta penggunaan data agar proses integrasi antarbagian tetap konsisten.
 
-Dokumen: Kamus Data Kane Dimsum
+Dokumen: [Kamus Data Kane Dimsum](https://github.com/brrraar/kane-dimsum-stock-management-capstone/blob/46de9dea19b1fd5e933d3d2b322dfded53774d4c/docs/KAMUS%20DATA.pdf)
 
 ### 4. User Manual
 
