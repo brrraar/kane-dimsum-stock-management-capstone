@@ -39,24 +39,15 @@ Keterangan:
 
 Sesuaikan alamat tersebut apabila backend dijalankan pada host atau port yang berbeda.
 
-### 3. Instalasi Dependency
+### 3. Instalasi Dependency dan Menjalankan Aplikasi
 
-Masuk ke direktori frontend dan instal seluruh dependency:
+Masuk ke direktori frontend, instal seluruh dependency yang dibutuhkan, kemudian jalankan development server menggunakan perintah berikut:
 
 ```bash
 cd frontend
 npm install
-```
-
-### 4. Menjalankan Development Server
-
-```bash
 npm run dev
 ```
-
-Aplikasi secara default dapat diakses melalui:
-
-`http://localhost:5173`
 
 ## Fitur dan Halaman
 
@@ -151,7 +142,4 @@ frontend/
 - `input.css` dan `output.css`: Menangani stylesheet dan hasil kompilasi CSS aplikasi.
 
 ## Project Status
-
 Frontend telah dikembangkan dengan mengintegrasikan halaman utama pengelolaan persediaan, autentikasi pengguna, komunikasi REST API, serta tampilan untuk mengakses layanan AI dan forecasting.
-
-Pengembangan selanjutnya berfokus pada penyempurnaan antarmuka, integrasi antarfitur, dan pengujian fungsionalitas aplikasi.
