@@ -30,7 +30,7 @@ Dokumentasi pada folder ini memiliki beberapa tujuan utama, yaitu:
 
 Folder ini menyediakan beberapa dokumen utama dengan fungsi sebagai berikut:
 
-### API Documentation
+### 1. API Documentation
 
 File: API_KANE_DIMSUM_APP.pdf
 
@@ -52,7 +52,7 @@ Dokumentasi ini digunakan sebagai referensi bagi tim pengembang dalam memahami e
 
 Dokumen: [API Documentations](https://github.com/brrraar/kane-dimsum-stock-management-capstone/blob/master/docs/API_KANE_DIMSUM_APP.pdf) 
 
-###  Figma Prototype Design
+###  2. Figma Prototype Design
 
 File: FIGMA PROTOTYPE DESIGN.png
 
@@ -60,9 +60,9 @@ Dokumen ini berisi tampilan desain dan prototipe antarmuka Kane Dimsum Stock Man
 
 Desain mencakup gambaran visual halaman dan komponen aplikasi sebagai acuan dalam proses pengembangan frontend. Prototipe ini membantu tim memahami struktur navigasi, tata letak, serta alur interaksi pengguna sebelum dan selama implementasi aplikasi.
 
-Dokumen: Figma Prototype Design
+Dokumen: [Figma Prototype Design](https://github.com/brrraar/kane-dimsum-stock-management-capstone/blob/57ea8cac04a069f4851c0d1284519625f20f87b4/docs/FIGMA%20PROTOTYPE%20DESIGN.png)
 
-### Data Dictionary
+### 3. Data Dictionary
 
 File: KAMUS DATA.pdf
 
@@ -86,7 +86,7 @@ Dokumen ini menjadi acuan bagi tim Data Science, Full-Stack Development, dan Nex
 
 Dokumen: Kamus Data Kane Dimsum
 
-### User Manual
+### 4. User Manual
 
 File: PANDUAN PEMAKAIAN.pdf
 
@@ -122,7 +122,7 @@ Dokumen ini ditujukan bagi pemilik usaha maupun pegawai Kane Dimsum sebagai pand
 
 Dokumen: Panduan Pemakaian Kane Dimsum Stock Management System
 
-### Struktur Direktori
+## Struktur Direktori
 
 Berikut merupakan struktur direktori dokumentasi dalam repository:
 
@@ -138,7 +138,7 @@ docs/
 │
 └── README.md
 
-### Keterangan File
+## Keterangan File
 
 | No. | Nama File | Deskripsi |
 |:---:|---|---|
@@ -147,6 +147,6 @@ docs/
 | 3 | `KAMUS DATA.pdf` | Dokumentasi struktur dan atribut dataset. |
 | 4 | `PANDUAN PEMAKAIAN.pdf` | Panduan penggunaan fitur aplikasi. |
 
-### Project Status
+## Project Status
 
 Dokumentasi pendukung Kane Dimsum Stock Management System telah disiapkan untuk menunjang proses pengembangan, integrasi, dan penggunaan aplikasi. Dokumen API digunakan sebagai referensi komunikasi antar layanan, desain Figma sebagai acuan antarmuka, kamus data sebagai referensi struktur dataset, serta panduan pemakaian sebagai petunjuk operasional bagi pengguna.
