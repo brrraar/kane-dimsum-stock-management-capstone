@@ -39,35 +39,24 @@ Beberapa tujuan utama pengembangan Data Science pada proyek ini meliputi:
 
 Pengembangan Data Science dilakukan melalui beberapa tahapan berikut:
 
+
 ### 1. Business Understanding
 
 Tahap awal dilakukan dengan mengidentifikasi permasalahan Kane Dimsum bersama tim dan menentukan bagaimana data dapat dimanfaatkan untuk mendukung solusi yang dikembangkan.
 
 Salah satu permasalahan yang menjadi perhatian adalah kebutuhan untuk memahami perkembangan penjualan, performa produk, serta pola transaksi sebagai bahan pertimbangan dalam pengelolaan usaha.
 
-Berdasarkan kebutuhan tersebut, dirumuskan lima pertanyaan bisnis yang menjadi dasar analisis:
+Berdasarkan kebutuhan tersebut, dirumuskan lima pertanyaan bisnis yang menjadi dasar proses pengolahan data, analisis, dan visualisasi.
 
-**Pertanyaan 1:**
+| No. | Pertanyaan Bisnis | Insight Hasil Analisis | Visualisasi |
+|---|---|---|---|
+| 1 | Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual selama Januari–Oktober 2026? | - Omzet tertinggi terjadi pada Maret sebesar **Rp70.182.007**, sedangkan omzet terendah terjadi pada Juli sebesar **Rp11.799.002**.<br><br>- Jumlah transaksi tertinggi terjadi pada Oktober sebanyak **425 transaksi**, sedangkan terendah terjadi pada Agustus sebanyak **120 transaksi**.<br><br>- Jumlah produk terjual tertinggi terjadi pada Agustus sebanyak **2.126 produk**, sedangkan terendah terjadi pada April sebanyak **456 produk**.<br><br>- Ketiga indikator menunjukkan pola yang berbeda. Maret memiliki omzet tertinggi, Oktober memiliki transaksi terbanyak, sedangkan Agustus memiliki kuantitas produk terjual tertinggi.<br><br>**Kesimpulan:** Performa penjualan mengalami fluktuasi. Omzet, jumlah transaksi, dan kuantitas produk perlu dilihat secara bersamaan untuk memperoleh gambaran penjualan yang lebih menyeluruh. | [Lihat Visualisasi 1](visualization/pertanyaan_bisnis/%5B1%5D%20Bagaimana%20perkembangan%20omzet%2C%20jumlah%20transaksi%2C%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png) |
+| 2 | Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi? | - **Dimsum Mentai 20 pcs** menjadi produk dengan omzet terbesar, yaitu **Rp36.320.000** dari 454 produk terjual.<br><br>- **Dimsum Mentai 1 pcs** memiliki jumlah penjualan tertinggi sebanyak **2.157 produk**, dengan omzet Rp10.785.000.<br><br>- Produk 20 pcs Mix Variant Dimsum Mentai berada di posisi kedua berdasarkan omzet, yaitu Rp24.900.000.<br><br>- Chili Oil mencatat penjualan sebanyak 1.418 produk dengan omzet Rp5.660.002.<br><br>- Dimsum Mentai Mini Pack (3 pcs) dan (2 pcs) juga memiliki kuantitas penjualan cukup tinggi, masing-masing 967 dan 832 produk.<br><br>**Kesimpulan:** Produk dengan jumlah penjualan tertinggi belum tentu menjadi penyumbang omzet terbesar. Harga dan ukuran kemasan turut memengaruhi kontribusi pendapatan setiap produk. | [Lihat Visualisasi 2](visualization/pertanyaan_bisnis/%5B2%5D%20Produk%20apa%20yang%20memberikan%20kontribusi%20omzet%20terbesar%20dan%20memiliki%20jumlah%20penjualan%20tertinggi.png) |
+| 3 | Bagaimana pola perkembangan omzet harian Kane Dimsum selama Januari–Oktober 2026? | - Dari 298 hari transaksi, rata-rata omzet harian mencapai **Rp794.421,25**, dengan median Rp487.000.<br><br>- Omzet harian tertinggi terjadi pada **17 Maret 2026**, yaitu Rp11.857.001.<br><br>- Omzet harian terendah terjadi pada **24 Agustus 2026**, yaitu Rp27.000.<br><br>- Standar deviasi omzet harian mencapai Rp1.268.180,61, lebih tinggi daripada rata-rata omzet harian.<br><br>- Sebanyak 50% hari transaksi memiliki omzet maksimal Rp487.000, sedangkan 75% hari transaksi memiliki omzet maksimal Rp847.750.<br><br>**Kesimpulan:** Omzet harian menunjukkan fluktuasi yang cukup tinggi dan belum merata. Beberapa hari dengan omzet sangat tinggi turut meningkatkan nilai rata-rata keseluruhan. | [Lihat Visualisasi 3](visualization/pertanyaan_bisnis/%5B3%5D%20Bagaimana%20pola%20perkembangan%20omzet%20harian%20Kane%20Dimsum%20selama%20Januari%E2%80%93Oktober%202026.png) |
+| 4 | Bagaimana pola penjualan produk berdasarkan hari dalam seminggu selama Januari–Oktober 2026? | - **Rabu** mencatat omzet tertinggi sebesar **Rp39.128.006**, dengan 284 transaksi dan 2.204 produk terjual.<br><br>- **Minggu** memiliki omzet terendah sebesar Rp27.468.502, meskipun mencatat 321 transaksi.<br><br>- Sabtu dan Minggu memiliki jumlah transaksi tertinggi, masing-masing sebanyak 321 transaksi.<br><br>- Jumlah produk terjual pada Sabtu sebanyak 1.333 produk, sedangkan Minggu sebanyak 861 produk.<br><br>- Rabu memiliki jumlah produk terjual tertinggi, sedangkan Minggu memiliki jumlah produk terjual terendah.<br><br>**Kesimpulan:** Rabu menunjukkan performa tertinggi berdasarkan omzet dan jumlah produk terjual. Sementara itu, Minggu memiliki omzet dan kuantitas produk terjual terendah. Jumlah transaksi tidak selalu berbanding lurus dengan omzet maupun jumlah produk terjual. | [Lihat Visualisasi 4](visualization/pertanyaan_bisnis/%5B4%5D%20Bagaimana%20pola%20penjualan%20produk%20berdasarkan%20hari%20dalam%20seminggu%20selama%20Januari%E2%80%93Oktober%202026.png) |
+| 5 | Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan jumlah produk terjual selama Januari–Oktober 2026? | - **Dimsum Mentai** menjadi kategori dengan kontribusi omzet terbesar, yaitu **Rp110.507.000 (46,68%)**, serta jumlah produk terjual tertinggi sebanyak 6.064 produk (66,11%).<br><br>- **Paket dan Hampers** berada di posisi kedua berdasarkan omzet, yaitu Rp71.427.000 (30,17%), meskipun jumlah produk terjual hanya 669 produk (7,29%).<br><br>- **Saus dan Pelengkap** memiliki jumlah produk terjual tertinggi kedua sebanyak 1.569 produk (17,10%), tetapi hanya menyumbang omzet Rp5.889.513 (2,49%).<br><br>- **Dimsum Mix Variant** menyumbang omzet Rp33.320.000 (14,07%) dengan jumlah penjualan 466 produk (5,08%).<br><br>- **Aksesori dan Pelengkap** memiliki kontribusi terendah, yaitu Rp19 (0,00%) dari omzet dan 19 produk (0,21%) dari jumlah penjualan.<br><br>**Kesimpulan:** Dimsum Mentai mendominasi penjualan dari sisi omzet maupun kuantitas. Sementara itu, Paket dan Hampers menghasilkan omzet besar meskipun volume penjualannya relatif rendah. | [Lihat Visualisasi 5](visualization/pertanyaan_bisnis/%5B5%5D%20Bagaimana%20kontribusi%20masing-masing%20kategori%20produk%20terhadap%20total%20omzet%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png) |
 
-Bagaimana perkembangan omzet, jumlah transaksi, dan jumlah produk terjual selama Januari–Oktober 2026?
-
-**Pertanyaan 2:**
-
-Produk apa yang memberikan kontribusi omzet terbesar dan memiliki jumlah penjualan tertinggi?
-
-**Pertanyaan 3:**
-
-Bagaimana pola perkembangan omzet harian Kane Dimsum selama Januari–Oktober 2026?
-
-**Pertanyaan 4:**
-
-Bagaimana pola penjualan produk berdasarkan hari dalam seminggu selama Januari–Oktober 2026?
-
-**Pertanyaan 5:**
-
-Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan jumlah produk terjual selama Januari–Oktober 2026?
-
-Kelima pertanyaan tersebut digunakan sebagai dasar dalam menentukan proses pengolahan data, indikator analisis, dan jenis visualisasi yang dihasilkan.
+Kelima pertanyaan bisnis tersebut menjadi dasar dalam menentukan proses pengolahan data, indikator analisis, dan visualisasi yang dihasilkan.
 
 ### 2. Gathering
 
