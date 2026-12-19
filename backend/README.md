@@ -268,7 +268,7 @@ Dokumentasi tersebut mencakup:
 - Contoh response.
 - Status kode HTTP dan penanganan error.
 
-Lihat dokumentasi lengkap pada [Kontrak API Backend](./kontrak-api.md).
+Lihat dokumentasi lengkap mengenai endpoint, metode HTTP, parameter, request, dan response pada [Kontrak API Backend](./KONTRAK%20API.md).
 
 ## Struktur Direktori
 
