@@ -69,7 +69,7 @@ Bagaimana kontribusi masing-masing kategori produk terhadap total omzet dan juml
 
 Kelima pertanyaan tersebut digunakan sebagai dasar dalam menentukan proses pengolahan data, indikator analisis, dan jenis visualisasi yang dihasilkan.
 
-### 2. Data Collection
+### 2. Gathering
 
 Data yang digunakan dalam analisis diperoleh dari data penjualan Kane Dimsum selama periode Januari–Oktober 2026.
 
