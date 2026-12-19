@@ -386,7 +386,7 @@ Hasil forecasting juga disiapkan dalam format CSV dengan nama:
 File hasil forecasting dapat digunakan sebagai data pendukung integrasi dengan aplikasi utama.
 
 
-#### Integrasi dengan Tim Lain
+## Integrasi dengan Tim Lain
 
 Hasil pengolahan dan pemodelan data pada bagian Data Science disiapkan agar dapat dimanfaatkan oleh bagian lain dalam pengembangan Kane Dimsum Stock Management System.
 
