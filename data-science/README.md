@@ -124,8 +124,6 @@ Analisis eksploratif mencakup:
 
 Hasil EDA digunakan sebagai dasar untuk menentukan pendekatan analisis lanjutan dan kebutuhan feature engineering pada proses forecasting.
 
-
-
 ## 5. Business Analysis dan Visualisasi
 
 Analisis penjualan dilakukan untuk memahami performa bisnis Kane Dimsum selama periode Januari–Oktober 2026. Proses analisis mengacu pada lima pertanyaan bisnis yang telah dirumuskan pada tahap *Business Understanding*.
@@ -144,31 +142,31 @@ Analisis penjualan dilakukan untuk memahami performa bisnis Kane Dimsum selama p
 
 Berikut merupakan visualisasi yang dihasilkan untuk menjawab masing-masing pertanyaan bisnis.
 
-**BQ01 — Monthly Sales Performance**
+**BQ01 - Monthly Sales Performance**
 
 Analisis perkembangan omzet, jumlah transaksi, dan kuantitas produk terjual setiap bulan.
 
 ![Monthly Sales Performance](visualization/pertanyaan_bisnis/%5B1%5D%20Bagaimana%20perkembangan%20omzet%2C%20jumlah%20transaksi%2C%20dan%20jumlah%20produk%20terjual%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-**BQ02 — Product Sales Performance**
+**BQ02 - Product Sales Performance**
 
 Analisis kontribusi omzet dan kuantitas penjualan untuk mengidentifikasi produk dengan performa penjualan tertinggi.
 
 ![Product Sales Performance](visualization/pertanyaan_bisnis/%5B2%5D%20Produk%20apa%20yang%20memberikan%20kontribusi%20omzet%20terbesar%20dan%20memiliki%20jumlah%20penjualan%20tertinggi.png)
 
-**BQ03 — Daily Revenue Trend**
+**BQ03 - Daily Revenue Trend**
 
 Analisis perubahan omzet berdasarkan tanggal transaksi untuk melihat pola dan fluktuasi pendapatan harian.
 
 ![Daily Revenue Trend](visualization/pertanyaan_bisnis/%5B3%5D%20Bagaimana%20pola%20perkembangan%20omzet%20harian%20Kane%20Dimsum%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-**BQ04 — Sales Performance by Day**
+**BQ04 - Sales Performance by Day**
 
 Perbandingan omzet, jumlah transaksi, dan kuantitas produk terjual berdasarkan hari dalam seminggu.
 
 ![Sales Performance by Day](visualization/pertanyaan_bisnis/%5B4%5D%20Bagaimana%20pola%20penjualan%20produk%20berdasarkan%20hari%20dalam%20seminggu%20selama%20Januari%E2%80%93Oktober%202026.png)
 
-**BQ05 — Product Category Contribution**
+**BQ05 - Product Category Contribution**
 
 Analisis kontribusi setiap kategori produk terhadap total omzet dan kuantitas penjualan.
 
@@ -254,7 +252,7 @@ Dataset utama: `dataset_penjualan_gabungan_sorted_clean.csv`
 
 ### 8. Forecasting Model Development
 
-Selain analisis deskriptif, dilakukan pengembangan model machine learning untuk memperkirakan jumlah penjualan produk Kane Dimsum pada periode mendatang.
+Selain analisis deskriptif, dilakukan pengembangan model machine learning untuk memperkirakan jumlah penjualan produk Kane Dimsum Selama 3 bulan kedepan.
 
 Model forecasting dikembangkan menggunakan pendekatan supervised learning dengan algoritma regresi.
 
@@ -387,11 +385,25 @@ Hasil forecasting juga disiapkan dalam format CSV dengan nama:
 
 File hasil forecasting dapat digunakan sebagai data pendukung integrasi dengan aplikasi utama.
 
-**Integrasi dengan tim lain:**
 
-- Tim Full-Stack dapat menggunakan hasil forecasting untuk ditampilkan dalam halaman prediksi penjualan pada aplikasi web.
-- Tim Next-Gen AI Engineer dapat memanfaatkan dataset dan hasil analisis sebagai referensi untuk kebutuhan pengembangan layanan AI.
-- Dataset hasil cleaning dan data dictionary dapat digunakan sebagai acuan bersama agar interpretasi data tetap konsisten.
+#### Integrasi dengan Tim Lain
+
+Hasil pengolahan dan pemodelan data pada bagian Data Science disiapkan agar dapat dimanfaatkan oleh bagian lain dalam pengembangan Kane Dimsum Stock Management System.
+
+| Tim | Data / Artefak | Pemanfaatan |
+|---|---|---|
+| **Full-Stack Development** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv) dan [Model Forecasting](models/DS_forecast_model_random_forest.pkl) | Mengintegrasikan hasil forecasting ke dalam aplikasi, sehingga informasi estimasi penjualan dapat ditampilkan melalui halaman prediksi. |
+| **Next-Gen AI Engineer** | [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv), [Notebook Analisis](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb), dan hasil analisis | Menyediakan data terstruktur dan informasi bisnis sebagai referensi dalam pengembangan layanan AI, termasuk pemanfaatan informasi penjualan dan produk. |
+| **Seluruh Tim** | Data Dictionary, dokumentasi, dan hasil analisis | Menjadi acuan bersama dalam memahami struktur dataset, nama kolom, serta interpretasi informasi yang dihasilkan agar proses integrasi antarbagian tetap konsisten. |
+
+**Artefak Data Science yang disiapkan:**
+
+- [Dataset hasil cleaning](dataset_cleaned/dataset_penjualan_gabungan_sorted_clean.csv)
+- [Notebook Data Wrangling dan EDA](notebook/Analisis%20Penjualan%20Kane%20Dimsum%20dan%20Data%20Wrangling.ipynb)
+- [Notebook Forecasting](notebook/Model%20Forecasting%20Random%20Forrest.ipynb)
+- [Model Random Forest](models/DS_forecast_model_random_forest.pkl)
+- [Visualisasi Business Analysis](visualization/pertanyaan_bisnis/)
+- [Visualisasi Advanced Analysis](visualization/analisis_lanjutan/)
 
 ## Menjalankan Data Science
 
